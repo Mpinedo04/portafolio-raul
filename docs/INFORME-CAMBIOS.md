@@ -91,8 +91,8 @@ La auditoría del proyecto completo y de los commits del 15 y 17 de noviembre de
   - `ActionGallery.jsx`: filtra fotos sin `photo?.asset` y elimina estado muerto `isTransitioning` + temporizador sin limpieza.
   - Validaciones reforzadas en esquemas (`settings.js`: `platform` y `url` obligatorios aceptando `mailto:`; `project.js`: `youtubeVideo.url` obligatorio; `studies.js`: `level` validado como entero `1–5` y redondeado en `estudios/page.js`).
 - **Sanity Stega:** limpiados caracteres invisibles en `Header.jsx`, `ContactForm.jsx` (URL de Formspree), `Footer.jsx` (`mailto:`), `contacto/page.js` (`mailto:`), `VideoEmbed.jsx` y el truncado de `bio` en `page.js`.
-- **CSS Modules, cascada y responsive:**
-  - `Header.module.css`: corregidos `.icon-fill`, `.icon-stroke` e `.icon-bg` con `:global(...)` para restaurar la transición de los iconos SVG.
+- **CSS Modules, cascada, cabecera y responsive:**
+  - `Header.jsx` y `Header.module.css`: corregidos `.icon-fill`, `.icon-stroke` e `.icon-bg` con `:global(...)` y `fill="currentColor"` en los SVGs para que nunca se pinten en negro; cada red social muestra su color y fondo circular al pasar el ratón (YouTube rojo `#FF0000`, Instagram rosa `#E1306C`, Vimeo azul `#1AB7EA`, Gmail amarillo `#FBBC05`). Además, se eliminó el destello/halo blanco del borde inferior al hacer scroll (`border-bottom: 1px solid transparent`, transiciones específicas, `blur(16px)` y línea inferior degradada en turquesa vía `::after`).
   - `globals.css`: eliminada la redeclaración final de `.reveal` que pisaba el `@media (max-width: 768px)`, eliminado CSS muerto sin hash y cambiado `overflow-x: hidden` → `overflow-x: clip` para que `position: sticky` funcione en `/contacto`.
   - `Portfolio.module.css`: eliminado `white-space: nowrap` en `.hubOverlay p` para evitar recortes en móvil.
   - `Studies.module.css`: hechos visibles los detalles de nivel de software en dispositivos táctiles (`@media (hover: none), (pointer: coarse)`).

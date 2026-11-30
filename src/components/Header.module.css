@@ -7,16 +7,47 @@
   display: flex;
   align-items: center;
   z-index: 1000;
-  transition: all var(--transition);
   background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--transition),
+    height var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    backdrop-filter var(--transition);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(48, 213, 200, 0.16) 20%,
+    rgba(48, 213, 200, 0.42) 50%,
+    rgba(48, 213, 200, 0.16) 80%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--transition);
 }
 
 .scrolled {
-  background: rgba(10, 10, 10, 0.75);
-  backdrop-filter: blur(24px) saturate(160%);
+  background: rgba(10, 10, 10, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   height: 65px;
-  border-bottom: 1px solid var(--color-border);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.scrolled::after {
+  opacity: 1;
 }
 
 .container {
@@ -166,7 +197,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(0, 128, 128, 0.1);
+  background: rgba(48, 213, 200, 0.1);
+  border: 1px solid rgba(48, 213, 200, 0.16);
 }
 
 .socials a :global(.icon-fill) {
@@ -183,36 +215,51 @@
   display: none;
 }
 
-.socials a:hover :global(.icon-fill) {
+.socials a:hover :global(.icon-fill),
+.socials a:focus-visible :global(.icon-fill) {
   opacity: 1;
 }
 
-.socials a:hover :global(.icon-stroke) {
+.socials a:hover :global(.icon-stroke),
+.socials a:focus-visible :global(.icon-stroke) {
   opacity: 0;
 }
 
-.socials a:hover {
+.socials a:hover,
+.socials a:focus-visible {
   transform: scale(1.15) translateY(-2px);
 }
 
-.socials a[data-platform="youtube"]:hover {
+.socials a[data-platform="youtube"]:hover,
+.socials a[data-platform="youtube"]:focus-visible {
   color: #FF0000;
-  background: rgba(255, 0, 0, 0.1);
+  background: rgba(255, 0, 0, 0.18);
+  border-color: rgba(255, 0, 0, 0.35);
+  box-shadow: 0 0 14px rgba(255, 0, 0, 0.25);
 }
 
-.socials a[data-platform="instagram"]:hover {
+.socials a[data-platform="instagram"]:hover,
+.socials a[data-platform="instagram"]:focus-visible {
   color: #E1306C;
-  background: rgba(225, 48, 108, 0.1);
+  background: rgba(225, 48, 108, 0.18);
+  border-color: rgba(225, 48, 108, 0.35);
+  box-shadow: 0 0 14px rgba(225, 48, 108, 0.25);
 }
 
-.socials a[data-platform="video"]:hover {
+.socials a[data-platform="video"]:hover,
+.socials a[data-platform="video"]:focus-visible {
   color: #1AB7EA;
-  background: rgba(26, 183, 234, 0.1);
+  background: rgba(26, 183, 234, 0.18);
+  border-color: rgba(26, 183, 234, 0.35);
+  box-shadow: 0 0 14px rgba(26, 183, 234, 0.25);
 }
 
-.socials a[data-platform="mail"]:hover {
-  color: #EA4335;
-  background: rgba(234, 67, 53, 0.1);
+.socials a[data-platform="mail"]:hover,
+.socials a[data-platform="mail"]:focus-visible {
+  color: #FBBC05;
+  background: rgba(251, 188, 5, 0.18);
+  border-color: rgba(251, 188, 5, 0.35);
+  box-shadow: 0 0 14px rgba(251, 188, 5, 0.25);
 }
 
 .mobileToggle {
