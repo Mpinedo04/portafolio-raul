@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { client } from './client';
+import { sanityFetch } from './fetch';
 
 /**
  * Ajustes globales de Sanity (header, footer, tipografía, banners y SEO).
@@ -9,11 +9,9 @@ import { client } from './client';
  * La etiqueta `settings` permite revalidar todo con el webhook.
  */
 export const getSiteSettings = cache(async () => {
-  const settings = await client.fetch(
+  return sanityFetch(
     `*[_type == "settings" && _id == "settings"][0]`,
     {},
-    { next: { tags: ['settings'] } }
+    { tags: ['settings'], fallback: {} }
   );
-
-  return settings || {};
 });

@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from './site';
 
@@ -10,10 +10,10 @@ export { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION };
  * Se cachea para no repetir la consulta en cada generateMetadata.
  */
 export const getDefaultOgImage = cache(async () => {
-  const home = await client.fetch(
+  const home = await sanityFetch(
     `*[_id == "home"][0]{ heroImage }`,
     {},
-    { next: { tags: ['home'] } }
+    { tags: ['home'], fallback: null }
   );
 
   if (!home?.heroImage?.asset) return null;

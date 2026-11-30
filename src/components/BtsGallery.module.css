@@ -84,6 +84,34 @@
   font-family: monospace;
   letter-spacing: 2px;
   font-size: 0.9rem;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+.backToGridBtn {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.75;
+  font: inherit;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: opacity 0.2s ease;
+}
+
+.backToGridBtn:hover,
+.backToGridBtn:focus-visible {
+  opacity: 1;
+}
+
+.backToGridBtn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .closeBtn {

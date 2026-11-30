@@ -1,5 +1,5 @@
 import styles from '../Portfolio.module.css';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import VideoEmbed from '@/components/VideoEmbed';
 import PageBanner from '@/components/PageBanner';
@@ -18,8 +18,6 @@ export async function generateMetadata() {
 }
 
 export default async function PropiosPage() {
-  const settings = await getSiteSettings();
-  
   const query = `*[_type == "project" && category == "propio"] | order(orderRank asc, _createdAt desc) {
     _id, title, subtitle, customLabel, year, description, role, category, videoUrl, mainImage,
     behindTheScenes[]{
@@ -28,7 +26,10 @@ export default async function PropiosPage() {
       "url": coalesce(asset->url, url)
     }
   }`;
-  const allProjects = await client.fetch(query) || [];
+  const [settings, allProjects] = await Promise.all([
+    getSiteSettings(),
+    sanityFetch(query, {}, { tags: ['project'], fallback: [] }),
+  ]);
 
   const bannerImg = settings.propiosBanner?.asset ? urlForOptimized(settings.propiosBanner, { width: 2400, quality: 90 }) : null;
   const bannerFocalPoint = settings.propiosBanner?.hotspot || null;

@@ -51,6 +51,16 @@
   font-weight: 600;
   color: var(--color-text-primary);
   line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.infoText a {
+  color: inherit;
+  transition: color var(--transition);
+}
+
+.infoText a:hover {
+  color: var(--color-accent-light);
 }
 
 .formCol {
@@ -134,9 +144,14 @@
   box-shadow: 0 4px 20px rgba(48, 213, 200, 0.25);
 }
 
-.submitBtn:hover {
+.submitBtn:hover:not(:disabled) {
   transform: translateY(-3px);
   box-shadow: 0 8px 30px rgba(48, 213, 200, 0.4);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 .srOnly {

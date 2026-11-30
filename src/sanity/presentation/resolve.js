@@ -34,12 +34,26 @@ export const resolve = {
       }),
     }),
     project: defineLocations({
-      select: { title: 'title' },
-      resolve: (doc) => ({
-        locations: [
-          { title: `Proyecto: ${doc?.title || 'Sin Título'}`, href: '/portfolio' },
-        ],
-      }),
+      select: { title: 'title', category: 'category', featured: 'featured' },
+      resolve: (doc) => {
+        const locations = [];
+        const label = doc?.title || 'Sin Título';
+
+        if (doc?.category === 'propio') {
+          locations.push({ title: `${label} (Proyectos Propios)`, href: '/portfolio/propios' });
+        } else if (doc?.category === 'externo') {
+          locations.push({ title: `${label} (Trabajos Externos)`, href: '/portfolio/externos' });
+        } else {
+          locations.push({ title: 'Proyectos Propios', href: '/portfolio/propios' });
+          locations.push({ title: 'Trabajos Externos', href: '/portfolio/externos' });
+        }
+
+        if (doc?.featured) {
+          locations.push({ title: `${label} (Destacado en Inicio)`, href: '/' });
+        }
+
+        return { locations };
+      },
     }),
     equipment: defineLocations({
       resolve: () => ({

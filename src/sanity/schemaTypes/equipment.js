@@ -1,4 +1,4 @@
-export default {
+const equipmentSchema = {
   name: 'equipment',
   title: 'Equipamiento Técnico',
   type: 'document',
@@ -66,3 +66,5 @@ export default {
     select: { title: 'name', subtitle: 'model' },
   },
 };
+
+export default equipmentSchema;

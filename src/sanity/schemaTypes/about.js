@@ -1,4 +1,4 @@
-export default {
+const aboutSchema = {
   name: 'about',
   title: 'Sobre Mí',
   type: 'document',
@@ -124,3 +124,5 @@ export default {
     },
   ],
 };
+
+export default aboutSchema;

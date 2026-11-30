@@ -1,17 +1,13 @@
 'use client';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { 
-  EffectCube, 
-  EffectCreative, 
-  Pagination 
-} from 'swiper/modules';
+import { EffectCube, EffectCreative, Pagination } from 'swiper/modules';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { urlForOptimized } from '@/sanity/lib/image';
 
 import styles from '../app/(website)/sobre-mi/About.module.css';
 
-/* 
+/*
  * Creative effect presets — these work reliably with complex grid content
  */
 const EFFECT_CONFIGS = {
@@ -95,41 +91,27 @@ export default function ActionGallery({ photos = [], effect = 'cube' }) {
   const isMounted = useSyncExternalStore(
     subscribeToMount,
     getClientMountState,
-    getServerMountState,
+    getServerMountState
   );
   const isMobile = useIsMobile();
-  const [isTransitioning, setIsTransitioning] = useState(false);
   const swiperRef = useRef(null);
-  const transitionTimeoutRef = useRef(null);
 
-  if (!photos || photos.length === 0) return null;
+  const validPhotos = (Array.isArray(photos) ? photos : []).filter((photo) => Boolean(photo?.asset));
+
+  if (validPhotos.length === 0) return null;
   if (!isMounted) return <div style={{ minHeight: '480px' }} />;
 
   // 4 photos per face on mobile (2x2 grid), 6 on desktop (3x2 grid)
   const chunkSize = isMobile ? 4 : 6;
   const chunks = [];
-  for (let i = 0; i < photos.length; i += chunkSize) {
-    chunks.push(photos.slice(i, i + chunkSize));
+  for (let i = 0; i < validPhotos.length; i += chunkSize) {
+    chunks.push(validPhotos.slice(i, i + chunkSize));
   }
 
   // Resolve effect config — fallback to cube if unknown
   const validEffect = EFFECT_CONFIGS[effect] ? effect : 'cube';
   const config = EFFECT_CONFIGS[validEffect];
   const hasMultipleSlides = chunks.length > 1;
-
-  const handleTransitionStart = () => {
-    setIsTransitioning(true);
-    if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
-    // Watchdog: force-clear isTransitioning in case transitionend never fires (e.g. reduced motion)
-    transitionTimeoutRef.current = setTimeout(() => {
-      setIsTransitioning(false);
-    }, 950);
-  };
-
-  const handleTransitionEnd = () => {
-    if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
-    setIsTransitioning(false);
-  };
 
   const moveSlide = (direction) => {
     const swiper = swiperRef.current;
@@ -151,9 +133,7 @@ export default function ActionGallery({ photos = [], effect = 'cube' }) {
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
           }}
-          onTransitionStart={handleTransitionStart}
-          onTransitionEnd={handleTransitionEnd}
-          pagination={{ 
+          pagination={{
             clickable: true,
             bulletClass: styles.paginationBullet,
             bulletActiveClass: styles.paginationBulletActive,
@@ -167,19 +147,20 @@ export default function ActionGallery({ photos = [], effect = 'cube' }) {
             <SwiperSlide key={index} className={styles.swiperSlide}>
               <div className={`${styles.groupGrid} ${isMobile ? styles.groupGridMobile : ''}`}>
                 {group.map((photo, i) => (
-                  <div key={i} className={styles.photoBox}>
-                    <img 
+                  <div key={photo._key || i} className={styles.photoBox}>
+                    <img
                       src={urlForOptimized(photo, { width: 500, height: 500, quality: 78, fit: 'crop' })}
-                      alt={`Momentos ${index * chunkSize + i + 1}`} 
+                      alt={`Momentos ${index * chunkSize + i + 1}`}
                       className={styles.actionPhoto}
                       loading="lazy"
                       decoding="async"
                     />
                   </div>
                 ))}
-                {group.length < chunkSize && [...Array(chunkSize - group.length)].map((_, i) => (
-                  <div key={`empty-${i}`} className={styles.photoBoxEmpty} />
-                ))}
+                {group.length < chunkSize &&
+                  [...Array(chunkSize - group.length)].map((_, i) => (
+                    <div key={`empty-${i}`} className={styles.photoBoxEmpty} />
+                  ))}
               </div>
             </SwiperSlide>
           ))}

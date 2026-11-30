@@ -60,24 +60,32 @@ export default async function RootLayout({ children }) {
   const DEFAULT_GRADIENT = GRADIENTS['gris-premium'];
   const gradientValue = GRADIENTS[backgroundGradient] ?? DEFAULT_GRADIENT;
 
-  // Build the dynamic Google Font URL
-  // Helvetica is a system font — no need to load from Google Fonts.
+  // Build the dynamic Google Font URL using only weights supported by each family
+  // (requesting unsupported weights causes Google Fonts CSS2 API to return HTTP 400).
+  const GOOGLE_FONT_SPECS = {
+    'Poppins': 'Poppins:wght@400;500;600;700;800;900',
+    'Bebas+Neue': 'Bebas+Neue',
+    'Oswald': 'Oswald:wght@400;500;600;700',
+    'Playfair+Display': 'Playfair+Display:wght@400;500;600;700;800;900',
+    'Raleway': 'Raleway:wght@400;500;600;700;800;900',
+    'Inter': 'Inter:wght@400;500;600;700;800;900',
+    'Montserrat': 'Montserrat:wght@400;500;600;700;800;900',
+    'Lato': 'Lato:wght@400;700;900',
+    'Open+Sans': 'Open+Sans:wght@400;500;600;700;800',
+    'Nunito': 'Nunito:wght@400;500;600;700;800;900',
+  };
+
   const uniqueFonts = Array.from(new Set([logoFont, headingFont, subtitleFont, bodyFont]))
-    .filter(f => f !== 'Helvetica');
-  let fontUrl = 'https://fonts.googleapis.com/css2?';
-  
-  if (uniqueFonts.length > 0) {
-    uniqueFonts.forEach((font, index) => {
-      fontUrl += `family=${font}:wght@400;500;600;700;800;900`;
-      if (index < uniqueFonts.length - 1) fontUrl += '&';
-    });
-    fontUrl += '&display=swap';
-  } else {
-    fontUrl = null;
-  }
+    .filter((f) => f !== 'Helvetica' && GOOGLE_FONT_SPECS[f]);
+
+  const fontUrl = uniqueFonts.length > 0
+    ? `https://fonts.googleapis.com/css2?${uniqueFonts.map((f) => `family=${GOOGLE_FONT_SPECS[f]}`).join('&')}&display=swap`
+    : null;
+
+  const SERIF_FONTS = new Set(['Playfair+Display']);
 
   // Helper to format font-family value (replace + with space for CSS)
-  const ff = (font) => `'${font.replace(/\+/g, ' ')}', sans-serif`;
+  const ff = (font) => `'${font.replace(/\+/g, ' ')}', ${SERIF_FONTS.has(font) ? 'serif' : 'sans-serif'}`;
 
   return (
     <html lang="es">

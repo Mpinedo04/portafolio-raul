@@ -64,13 +64,19 @@
 }
 
 .fallbackLink {
+  position: absolute;
+  inset: 0;
   display: block;
-  position: relative;
   width: 100%;
   height: 100%;
   text-decoration: none;
   border-radius: 12px;
   overflow: hidden;
+}
+
+.fallbackLink .thumbnail {
+  position: absolute;
+  inset: 0;
 }
 
 .playBtn {

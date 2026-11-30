@@ -33,8 +33,27 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    templates: (templates) =>
-      templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+    templates: (templates) => [
+      ...templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+      {
+        id: 'project-propio',
+        title: 'Proyecto propio',
+        schemaType: 'project',
+        value: { category: 'propio' },
+      },
+      {
+        id: 'project-externo',
+        title: 'Trabajo externo',
+        schemaType: 'project',
+        value: { category: 'externo' },
+      },
+      {
+        id: 'project-featured',
+        title: 'Proyecto destacado',
+        schemaType: 'project',
+        value: { featured: true },
+      },
+    ],
   },
 
   document: {

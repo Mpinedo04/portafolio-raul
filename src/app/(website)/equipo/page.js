@@ -1,6 +1,6 @@
 import { Camera, Layers, Lightbulb, Mic, Monitor, Wrench, Box, Headphones, Disc, Film } from 'lucide-react';
 import styles from './Equipment.module.css';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import PageBanner from '@/components/PageBanner';
 import EmptyState from '@/components/EmptyState';
@@ -36,8 +36,18 @@ const GROUP_LABELS = {
 };
 
 export default async function EquipmentPage() {
-  const allEquipment = await client.fetch(`*[_type == "equipment"] | order(orderRank asc, category asc)`) || [];
-  const workstation = await client.fetch(`*[_type == "workstation" && _id == "workstation"][0]{ title, subtitle, bannerImage, components }`) || {};
+  const [allEquipment, workstation] = await Promise.all([
+    sanityFetch(
+      `*[_type == "equipment"] | order(orderRank asc, category asc)`,
+      {},
+      { tags: ['equipment'], fallback: [] }
+    ),
+    sanityFetch(
+      `*[_type == "workstation" && _id == "workstation"][0]{ title, subtitle, bannerImage, components }`,
+      {},
+      { tags: ['workstation'], fallback: {} }
+    ),
+  ]);
 
   // Group equipment by their top-level group
   const grouped = {};

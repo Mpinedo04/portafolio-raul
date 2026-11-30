@@ -18,20 +18,20 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
 
 ### 1. Gestión de Contenido Headless (Sanity Studio v5)
 - **Centro de mando integrado (`/admin`):** Acceso al CMS embebido dentro de la propia aplicación Next.js mediante `sanity/structure`.
-- **Visual Editing & Draft Mode (`/api/draft`):** Integración con Sanity Presentation Tool para previsualizar cambios en vivo sobre el diseño en tiempo real antes de publicar.
-- **Revalidación bajo demanda (`/api/revalidate`):** Webhook para refrescar el contenido cacheado sin reconstruir el proyecto completo.
+- **Visual Editing & Draft Mode (`/api/draft` y `/api/disable-draft`):** Integración protegida con Sanity Presentation Tool (`defineEnableDraftMode`) para previsualizar borradores en vivo antes de publicar.
+- **Revalidación bajo demanda (`/api/revalidate`):** Webhook autenticado (cabecera `x-sanity-revalidate-secret` / Bearer) que invalida etiquetas (`revalidateTag`) y el layout para refrescar el contenido cacheado al instante.
 - **Documentos Singleton protegidos:** Esquemas únicos (`home`, `about`, `contact`, `studies`, `workstation`, `settings`) blindados contra duplicaciones accidentales.
 
 ### 2. Portafolio Audiovisual Especializado
 - **Hub de proyectos segmentado:**
   - `/portfolio/propios`: Obras de autor, cortometrajes y piezas personales.
   - `/portfolio/externos`: Trabajos comerciales, corporativos y colaboraciones.
-- **Reproductor de vídeo integrado (`VideoEmbed`):** Fachada *click-to-play* para YouTube y Vimeo: el reproductor y las cookies de terceros solo se cargan cuando el usuario pulsa play.
+- **Reproductor de vídeo integrado (`VideoEmbed`):** Fachada *click-to-play* para YouTube (incluidos Shorts y Live) y Vimeo con miniatura personalizada (o reproductor directo en Vimeo sin miniatura, con soporte de enlaces privados con hash `h`).
 - **Metadatos cinematográficos:** Badges dinámicos de año de producción, rol técnico, sinopsis y ficha técnica.
 
 ### 3. Experiencia Interactiva y Componentes Visuales
 - **Galería interactiva Behind The Scenes (`BtsGallery`):** Lightbox propio con rejilla de miniaturas, navegación por teclado y posicionamiento focal (*hotspot*) de Sanity en alta resolución (2400px Q90).
-- **Matriz de dominio de software (`/estudios`):** Indicadores visuales de nivel (escala segmentada 1 a 5) ordenados por áreas técnicas (Vídeo, Audio, VFX, Diseño) con etiquetas emergentes en hover.
+- **Matriz de dominio de software (`/estudios`):** Indicadores visuales de nivel (escala segmentada 1 a 5) ordenados por áreas técnicas (Vídeo, Audio, Diseño, VFX) con detalles visibles en hover y dispositivos táctiles.
 - **Catálogo de equipo técnico (`/equipo`):** Desglose categorizado y normalizado del inventario de cámaras, iluminación, ópticas y sonido.
 - **Línea de tiempo profesional (`/sobre-mi`):** Hitos y trayectoria profesional, junto con botón para descarga directa del CV editable desde el panel.
 - **Micro-interacciones:**
@@ -40,10 +40,10 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
   - Cabeceras unificadas con banners personalizables (`PageBanner`).
 
 ### 4. Personalización Global desde el CMS (`settings`)
-- **Configurador de estética:** Selector de tipografías y 4 temas de degradados de fondo gestionados desde el propio Sanity.
+- **Configurador de estética:** Selector de tipografías (con carga segura de pesos por familia en Google Fonts) y 8 temas de degradados de fondo gestionados desde el propio Sanity.
 - **Control de banners y textos:** Personalización independiente de titulares, subtítulos y mensajes por página.
 - **SEO técnico:** Títulos y descripciones por página, canonical, Open Graph/Twitter con imagen 1200×630, `sitemap.xml`, `robots.txt` y `noindex` en `/admin`.
-- **Rendimiento:** Páginas públicas estáticas con ISR de 5 minutos, consultas a Sanity por CDN y ajustes de carga diferida en imágenes y vídeos.
+- **Rendimiento:** Páginas públicas estáticas con ISR de 5 minutos, revalidación por tags y ajustes de carga diferida en imágenes y vídeos.
 
 ---
 
@@ -81,8 +81,9 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
     │   │   │   ├── layout.js                   # Layout principal de la web pública
     │   │   │   └── page.js                     # Portada (Hero, destacados y presentación)
     │   │   ├── api/
-    │   │   │   ├── draft/                      # Endpoint para activar el modo borrador / live preview
-    │   │   │   └── revalidate/                 # Webhook para revalidación bajo demanda (ISR)
+    │   │   │   ├── disable-draft/              # Endpoint para desactivar Draft Mode
+    │   │   │   ├── draft/                      # Endpoint protegido para activar Draft Mode / Presentation
+    │   │   │   └── revalidate/                 # Webhook para revalidación bajo demanda (ISR + tags)
     │   │   ├── robots.js                       # Genera /robots.txt
     │   │   └── sitemap.js                      # Genera /sitemap.xml
     │   ├── components/                         # Componentes reutilizables de UI
@@ -110,7 +111,8 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
     │           ├── studies.js                  # Esquema de estudios y software
     │           └── workstation.js              # Esquema de estación de trabajo/setup
     ├── docs/
-    │   └── INFORME-CAMBIOS.md                  # Informe de los commits de limpieza y rendimiento/SEO
+    │   ├── GUIA-ADMIN-SANITY-Y-CAMPOS.md       # Guía del panel de Sanity, secciones y mapa de campos
+    │   └── INFORME-CAMBIOS.md                  # Historial técnico de mantenimiento y correcciones
     ├── next.config.mjs                         # Configuración de Next.js
     ├── sanity.config.js                        # Configuración principal de Sanity Studio
     └── package.json                            # Scripts y dependencias

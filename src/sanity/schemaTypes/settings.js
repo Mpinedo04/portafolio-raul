@@ -1,4 +1,4 @@
-export default {
+const settingsSchema = {
   name: 'settings',
   title: 'Configuración Global y Banners de Proyectos',
   type: 'document',
@@ -48,17 +48,6 @@ export default {
       group: 'global',
       initialValue: 'es',
       hidden: true,
-    },
-    {
-      name: 'seo',
-      title: 'SEO Global y Metadatos',
-      type: 'object',
-      group: 'global',
-      fieldset: 'globalSeo',
-      fields: [
-        { name: 'metaTitle', title: 'Título para Google', type: 'string', description: 'Ej: Raúl García | Filmmaker & Director' },
-        { name: 'metaDescription', title: 'Descripción para Google', type: 'text', rows: 3 },
-      ],
     },
     {
       name: 'brandName',
@@ -183,9 +172,9 @@ export default {
         {
           type: 'object',
           fields: [
-            { 
-              name: 'platform', 
-              title: 'Plataforma', 
+            {
+              name: 'platform',
+              title: 'Plataforma',
               type: 'string',
               options: {
                 list: [
@@ -194,9 +183,18 @@ export default {
                   { title: 'Vimeo', value: 'Video' },
                   { title: 'Gmail / Correo', value: 'Mail' },
                 ]
-              }
+              },
+              validation: (Rule) => Rule.required(),
             },
-            { name: 'url', title: 'URL Completa', type: 'url' },
+            {
+              name: 'url',
+              title: 'URL Completa',
+              type: 'url',
+              validation: (Rule) =>
+                Rule.required().uri({
+                  scheme: ['http', 'https', 'mailto'],
+                }),
+            },
           ],
         },
       ],
@@ -295,5 +293,19 @@ export default {
       initialValue: 'gris-premium',
       description: 'Elige el degradado de fondo para toda la web.',
     },
+    {
+      name: 'seo',
+      title: 'SEO Global y Metadatos',
+      type: 'object',
+      group: 'global',
+      fieldset: 'globalSeo',
+      description: 'Actualmente la web usa metadatos curados en código; este bloque queda disponible para cuando se vuelva a enlazar.',
+      fields: [
+        { name: 'metaTitle', title: 'Título para Google', type: 'string', description: 'Ej: Raúl García | Filmmaker & Director' },
+        { name: 'metaDescription', title: 'Descripción para Google', type: 'text', rows: 3 },
+      ],
+    },
   ],
 };
+
+export default settingsSchema;

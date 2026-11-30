@@ -1,5 +1,5 @@
 import styles from './About.module.css';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import { Download, FileText } from 'lucide-react';
 import PageBanner from '@/components/PageBanner';
@@ -25,16 +25,27 @@ function splitParagraphs(text) {
 }
 
 export default async function AboutPage() {
-  const about = await client.fetch(`*[_type == "about" && _id == "about"][0]{
-    bio, title, subtitle, storyTitle,
-    profileImage, bannerImage, stages, cvFile, seo,
-    galleryTitle, galleryEffect, actionPhotos
-  }`) || {};
+  const about = await sanityFetch(
+    `*[_type == "about" && _id == "about"][0]{
+      bio, title, subtitle, storyTitle,
+      profileImage, bannerImage, stages,
+      "cvUrl": cvFile.asset->url,
+      galleryTitle, galleryEffect, actionPhotos
+    }`,
+    {},
+    { tags: ['about'], fallback: {} }
+  );
 
   const stages = about.stages || [];
   const bannerImg = about.bannerImage?.asset ? urlForOptimized(about.bannerImage, { width: 2400, quality: 90 }) : null;
   const bannerFocalPoint = about.bannerImage?.hotspot || null;
-  const hasActionPhotos = Array.isArray(about.actionPhotos) && about.actionPhotos.length > 0;
+  const validActionPhotos = Array.isArray(about.actionPhotos)
+    ? about.actionPhotos.filter((photo) => Boolean(photo?.asset))
+    : [];
+  const hasActionPhotos = validActionPhotos.length > 0;
+  const cvDownloadUrl = about.cvUrl
+    ? `${about.cvUrl}${about.cvUrl.includes('?') ? '&' : '?'}dl=`
+    : null;
 
   const KNOWN_EFFECTS = ['cube', 'sweep', 'cards', 'fade'];
   const rawEffect = about.galleryEffect || '';
@@ -68,9 +79,9 @@ export default async function AboutPage() {
                 <p className="text-justified" style={{ whiteSpace: 'pre-line' }}>
                   {about.bio || ""}
                 </p>
-                {about.cvFile?.asset?._ref && (
+                {cvDownloadUrl && (
                   <a
-                    href={`https://cdn.sanity.io/files/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'xa9cwnu5'}/${process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'}/${about.cvFile.asset._ref.replace('file-', '').replace('-pdf', '.pdf')}`}
+                    href={cvDownloadUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.cvButton}
@@ -117,13 +128,15 @@ export default async function AboutPage() {
         )}
 
         {/* Galería En Acción */}
-        <section className={styles.gallery}>
-          <div className="container">
-            <h2 className={styles.timelineTitle}>{about.galleryTitle || "EN ACCIÓN"}</h2>
-            
-            <ActionGallery photos={about.actionPhotos} effect={resolvedEffect} />
-          </div>
-        </section>
+        {hasActionPhotos && (
+          <section className={styles.gallery}>
+            <div className="container">
+              <h2 className={styles.timelineTitle}>{about.galleryTitle || "EN ACCIÓN"}</h2>
+
+              <ActionGallery photos={validActionPhotos} effect={resolvedEffect} />
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

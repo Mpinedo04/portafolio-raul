@@ -1,12 +1,30 @@
 'use client';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Camera, X, ChevronLeft, ChevronRight, PlayCircle, Grid } from 'lucide-react';
 import styles from './BtsGallery.module.css';
 import VideoEmbed from './VideoEmbed';
 import { urlForOptimized } from '@/sanity/lib/image';
 
+const FALLBACK_THUMB =
+  'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2025&auto=format&fit=crop';
+
 export default function BtsGallery({ items = [] }) {
+  const validItems = useMemo(
+    () =>
+      (Array.isArray(items) ? items : []).filter((item) => {
+        if (!item) return false;
+        if (item._type === 'youtubeVideo') {
+          return typeof item.url === 'string' && item.url.trim().length > 0;
+        }
+        if (item._type === 'image') {
+          return Boolean(item.asset || item.url);
+        }
+        return Boolean(item.url);
+      }),
+    [items]
+  );
+
   const [viewMode, setViewMode] = useState('hidden'); // 'hidden', 'grid', 'carousel'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isMounted, setIsMounted] = useState(false);
@@ -42,65 +60,84 @@ export default function BtsGallery({ items = [] }) {
     }
   }, [viewMode]);
 
-  const showNext = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setCurrentIndex((prev) => (prev + 1) % items.length);
-  }, [items.length]);
+  const itemCount = validItems.length;
 
-  const showPrev = useCallback((e) => {
-    if (e) e.stopPropagation();
-    setCurrentIndex((prev) => (prev - 1 + items.length) % items.length);
-  }, [items.length]);
+  const showNext = useCallback(
+    (e) => {
+      if (e) e.stopPropagation();
+      if (itemCount === 0) return;
+      setCurrentIndex((prev) => (prev + 1) % itemCount);
+    },
+    [itemCount]
+  );
 
-  const handleKeyDown = useCallback((e) => {
-    if (viewMode === 'hidden') return;
-    if (e.key === 'Escape') {
-      if (viewMode === 'carousel') setViewMode('grid');
-      else setViewMode('hidden');
-    }
-    if (viewMode === 'carousel') {
-      if (e.key === 'ArrowLeft') showPrev();
-      if (e.key === 'ArrowRight') showNext();
-    }
-  }, [viewMode, showPrev, showNext]);
+  const showPrev = useCallback(
+    (e) => {
+      if (e) e.stopPropagation();
+      if (itemCount === 0) return;
+      setCurrentIndex((prev) => (prev - 1 + itemCount) % itemCount);
+    },
+    [itemCount]
+  );
+
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (viewMode === 'hidden') return;
+      if (e.key === 'Escape') {
+        if (viewMode === 'carousel') setViewMode('grid');
+        else setViewMode('hidden');
+      }
+      if (viewMode === 'carousel') {
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
+      }
+    },
+    [viewMode, showPrev, showNext]
+  );
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  if (!items || items.length === 0) return null;
+  if (itemCount === 0) return null;
 
   const openGallery = () => {
     setViewMode('grid');
   };
 
   const getImageUrl = (item, options) => {
-    if (item._type === 'image' && item.asset) return urlForOptimized(item, options);
-    return item.url;
+    if (item?._type === 'image' && item.asset) return urlForOptimized(item, options);
+    return item?.url || FALLBACK_THUMB;
   };
 
   const getThumbnail = (item) => {
-    if (item._type === 'image') return getImageUrl(item, { width: 600, height: 600, quality: 78, fit: 'crop' });
-    if (item._type === 'youtubeVideo') {
-      const match = item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^#\&\?]*)/);
-      const ytId = match && match[1] ? match[1] : null;
-      if (ytId) return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+    if (item?._type === 'image') {
+      return getImageUrl(item, { width: 600, height: 600, quality: 78, fit: 'crop' });
     }
-    return 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2025&auto=format&fit=crop';
+    if (item?._type === 'youtubeVideo' && typeof item.url === 'string') {
+      const match = item.url.match(
+        /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))([a-zA-Z0-9_-]{11})/
+      );
+      if (match?.[1]) return `https://i.ytimg.com/vi/${match[1]}/hqdefault.jpg`;
+    }
+    return FALLBACK_THUMB;
   };
 
-  const currentItem = items[currentIndex];
-  const currentImageUrl = currentItem?._type === 'image'
-    ? getImageUrl(currentItem, { width: 1600, quality: 84 })
-    : currentItem?.url;
+  const safeIndex = Math.min(currentIndex, itemCount - 1);
+  const currentItem = validItems[safeIndex];
+  const currentImageUrl =
+    currentItem?._type === 'image'
+      ? getImageUrl(currentItem, { width: 1600, quality: 84 })
+      : currentItem?.url;
 
   return (
     <>
       {/* Trigger Button */}
-      <button 
+      <button
+        type="button"
         ref={triggerRef}
-        className={styles.triggerBtn} 
+        className={styles.triggerBtn}
         onClick={openGallery}
         aria-label="Ver Galería Behind The Scenes"
         title="Galería Behind The Scenes"
@@ -110,109 +147,118 @@ export default function BtsGallery({ items = [] }) {
       </button>
 
       {/* Lightbox Modal via Portal */}
-      {viewMode !== 'hidden' && isMounted && createPortal(
-        <div
-          className={styles.lightbox}
-          onClick={() => setViewMode('hidden')}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Galería detrás de cámaras"
-        >
-          
-          <div className={styles.topBar}>
-            {viewMode === 'carousel' ? (
-              <span className={styles.counter}>
-                <button 
-                  onClick={(e) => { e.stopPropagation(); setViewMode('grid'); }}
-                  style={{ background: 'none', border: 'none', color: 'white', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', opacity: 0.7 }}
-                >
-                  <Grid size={18} /> Volver a Galería
-                </button>
-                &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;{currentIndex + 1} / {items.length}
-              </span>
-            ) : (
-              <span className={styles.counter}>GALERÍA BTS</span>
-            )}
-            <button 
-              ref={closeButtonRef}
-              className={styles.closeBtn} 
-              onClick={(e) => {
-                e.stopPropagation();
-                setViewMode('hidden');
-              }}
-              aria-label="Cerrar galería"
-            >
-              <X size={28} />
-            </button>
-          </div>
+      {viewMode !== 'hidden' &&
+        isMounted &&
+        createPortal(
+          <div
+            className={styles.lightbox}
+            onClick={() => setViewMode('hidden')}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Galería detrás de cámaras"
+          >
+            <div className={styles.topBar}>
+              {viewMode === 'carousel' ? (
+                <span className={styles.counter} onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className={styles.backToGridBtn}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setViewMode('grid');
+                    }}
+                  >
+                    <Grid size={18} /> Volver a Galería
+                  </button>
+                  &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;{safeIndex + 1} / {itemCount}
+                </span>
+              ) : (
+                <span className={styles.counter}>GALERÍA BTS</span>
+              )}
+              <button
+                type="button"
+                ref={closeButtonRef}
+                className={styles.closeBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setViewMode('hidden');
+                }}
+                aria-label="Cerrar galería"
+              >
+                <X size={28} />
+              </button>
+            </div>
 
-          {viewMode === 'grid' && (
-            <div className={styles.gridContainer} onClick={(e) => e.stopPropagation()}>
-              {items.map((item, idx) => (
+            {viewMode === 'grid' && (
+              <div className={styles.gridContainer} onClick={(e) => e.stopPropagation()}>
+                {validItems.map((item, idx) => (
+                  <button
+                    type="button"
+                    key={item._key || idx}
+                    className={styles.thumbnailBox}
+                    aria-label={`Abrir elemento ${idx + 1} de la galería`}
+                    onClick={() => {
+                      setCurrentIndex(idx);
+                      setViewMode('carousel');
+                    }}
+                  >
+                    <img src={getThumbnail(item)} alt="" className={styles.thumbImg} loading="lazy" decoding="async" />
+                    {item._type === 'youtubeVideo' && (
+                      <span className={styles.playIconOverlay}>
+                        <PlayCircle size={48} />
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {viewMode === 'carousel' && currentItem && (
+              <>
                 <button
                   type="button"
-                  key={idx} 
-                  className={styles.thumbnailBox}
-                  aria-label={`Abrir elemento ${idx + 1} de la galería`}
-                  onClick={() => {
-                    setCurrentIndex(idx);
-                    setViewMode('carousel');
-                  }}
+                  className={`${styles.navBtn} ${styles.prevBtn}`}
+                  onClick={showPrev}
+                  disabled={itemCount <= 1}
+                  aria-label="Elemento anterior"
                 >
-                  <img src={getThumbnail(item)} alt="" className={styles.thumbImg} loading="lazy" decoding="async" />
-                  {item._type === 'youtubeVideo' && (
-                    <span className={styles.playIconOverlay}>
-                      <PlayCircle size={48} />
-                    </span>
-                  )}
+                  <ChevronLeft size={36} />
                 </button>
-              ))}
-            </div>
-          )}
 
-          {viewMode === 'carousel' && (
-            <>
-              <button 
-                className={`${styles.navBtn} ${styles.prevBtn}`} 
-                onClick={showPrev}
-                disabled={items.length <= 1}
-                aria-label="Elemento anterior"
-              >
-                <ChevronLeft size={36} />
-              </button>
+                <div className={styles.contentArea} onClick={(e) => e.stopPropagation()}>
+                  {currentItem._type === 'youtubeVideo' ? (
+                    <div className={styles.videoWrapper}>
+                      <VideoEmbed
+                        key={currentItem._key || currentItem.url || safeIndex}
+                        url={currentItem.url}
+                        title={`Behind The Scenes Video ${safeIndex + 1}`}
+                        autoPlayInitial
+                      />
+                    </div>
+                  ) : (
+                    <img
+                      src={currentImageUrl}
+                      alt={`Behind The Scenes ${safeIndex + 1}`}
+                      className={styles.slideImage}
+                      decoding="async"
+                    />
+                  )}
+                </div>
 
-              <div 
-                className={styles.contentArea} 
-                onClick={(e) => e.stopPropagation()} 
-              >
-                {currentItem._type === 'youtubeVideo' ? (
-                  <div className={styles.videoWrapper}>
-                     <VideoEmbed url={currentItem.url} title="Behind The Scenes Video" />
-                  </div>
-                ) : (
-                  <img 
-                    src={currentImageUrl}
-                    alt={`Behind The Scenes ${currentIndex + 1}`} 
-                    className={styles.slideImage} 
-                    decoding="async"
-                  />
-                )}
-              </div>
-
-              <button 
-                className={`${styles.navBtn} ${styles.nextBtn}`} 
-                onClick={showNext}
-                disabled={items.length <= 1}
-                aria-label="Elemento siguiente"
-              >
-                <ChevronRight size={36} />
-              </button>
-            </>
-          )}
-          
-        </div>,
-        document.body
-      )}
+                <button
+                  type="button"
+                  className={`${styles.navBtn} ${styles.nextBtn}`}
+                  onClick={showNext}
+                  disabled={itemCount <= 1}
+                  aria-label="Elemento siguiente"
+                >
+                  <ChevronRight size={36} />
+                </button>
+              </>
+            )}
+          </div>,
+          document.body
+        )}
     </>
   );
 }

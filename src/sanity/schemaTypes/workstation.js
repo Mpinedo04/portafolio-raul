@@ -1,4 +1,4 @@
-export default {
+const workstationSchema = {
   name: 'workstation',
   title: 'Estación de Edición',
   type: 'document',
@@ -51,3 +51,5 @@ export default {
     },
   ],
 };
+
+export default workstationSchema;

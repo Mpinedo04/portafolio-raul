@@ -1,4 +1,4 @@
-export default {
+const homeSchema = {
   name: 'home',
   title: 'Página de Inicio',
   type: 'document',
@@ -68,10 +68,12 @@ export default {
       group: 'content',
       fields: [
         { name: 'primaryText', title: 'Texto Botón 1', type: 'string', initialValue: 'Ver Proyectos' },
-        { name: 'primaryUrl', title: 'Enlace Botón 1', type: 'string', initialValue: '/proyectos' },
+        { name: 'primaryUrl', title: 'Enlace Botón 1', type: 'string', initialValue: '/portfolio' },
         { name: 'secondaryText', title: 'Texto Botón 2', type: 'string', initialValue: 'Trabajemos Juntos' },
         { name: 'secondaryUrl', title: 'Enlace Botón 2', type: 'string', initialValue: '/contacto' },
       ],
     },
   ],
 };
+
+export default homeSchema;

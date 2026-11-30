@@ -1,4 +1,4 @@
-export default {
+const studiesSchema = {
   name: 'studies',
   title: 'Estudios y Conocimientos',
   type: 'document',
@@ -101,8 +101,8 @@ export default {
               name: 'level',
               title: 'Nivel de Dominio (1-5)',
               type: 'number',
-              validation: (Rule) => Rule.min(1).max(5),
-              description: '1 = Básico, 5 = Experto',
+              validation: (Rule) => Rule.integer().min(1).max(5),
+              description: '1 = Básico, 5 = Experto (solo números enteros)',
             },
             { name: 'icon', title: 'Icono / Logo del Software', type: 'image' },
             {
@@ -121,3 +121,5 @@ export default {
     },
   ],
 };
+
+export default studiesSchema;

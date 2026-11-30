@@ -2,7 +2,7 @@ import Hero from '@/components/Hero';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import styles from './page.module.css';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import VideoEmbed from '@/components/VideoEmbed';
 import { buildMetadata } from '@/lib/seo';
@@ -11,33 +11,47 @@ export async function generateMetadata() {
   return buildMetadata({ path: '/' });
 }
 
-export default async function Home() {
-  const home = await client.fetch(`*[_type == "home" && _id == "home"][0]{
-    nameLine1,
-    name, 
-    subHeadline,
-    headline,
-    heroImage,
-    heroButtons,
-    seo
-  }`) || {
-    nameLine1: "PORTAFOLIO",
-    name: "RAÚL GARCÍA",
-    subHeadline: "CREANDO HISTORIAS A TRAVÉS DEL VISOR",
-    headline: "Filmmaker & Editor de Vídeo",
-    heroImage: null,
-    heroButtons: {
-      primaryText: "Todos mis proyectos",
-      primaryUrl: "/portfolio",
-      secondaryText: "Trabajemos Juntos",
-      secondaryUrl: "/contacto"
-    },
-  };
+const DEFAULT_HOME = {
+  nameLine1: "PORTAFOLIO",
+  name: "RAÚL GARCÍA",
+  subHeadline: "CREANDO HISTORIAS A TRAVÉS DEL VISOR",
+  headline: "Filmmaker & Editor de Vídeo",
+  heroImage: null,
+  heroButtons: {
+    primaryText: "Todos mis proyectos",
+    primaryUrl: "/portfolio",
+    secondaryText: "Trabajemos Juntos",
+    secondaryUrl: "/contacto"
+  },
+};
 
-  const about = await client.fetch(`*[_type == "about" && _id == "about"][0]{ bio }`) || { bio: "" };
-  const projects = await client.fetch(`*[_type == "project" && featured == true] | order(orderRank asc, _createdAt desc) {
-    _id, title, subtitle, customLabel, year, role, category, videoUrl, mainImage
-  }`) || [];
+export default async function Home() {
+  const [home, about, projects] = await Promise.all([
+    sanityFetch(
+      `*[_type == "home" && _id == "home"][0]{
+        nameLine1,
+        name,
+        subHeadline,
+        headline,
+        heroImage,
+        heroButtons
+      }`,
+      {},
+      { tags: ['home'], fallback: DEFAULT_HOME }
+    ),
+    sanityFetch(
+      `*[_type == "about" && _id == "about"][0]{ bio }`,
+      {},
+      { tags: ['about'], fallback: { bio: '' } }
+    ),
+    sanityFetch(
+      `*[_type == "project" && featured == true] | order(orderRank asc, _createdAt desc) {
+        _id, title, subtitle, customLabel, year, role, category, videoUrl, mainImage
+      }`,
+      {},
+      { tags: ['project'], fallback: [] }
+    ),
+  ]);
 
   return (
     <div className={styles.about}>
@@ -57,7 +71,7 @@ export default async function Home() {
               <div className={styles.introText}>
                 <h2>ACERCA DE MÍ</h2>
                 {(() => {
-                  const bio = about?.bio || "";
+                  const bio = (about?.bio || "").replace(/[\u200B-\u200D\uFEFF]/g, '');
                   const truncatedBio = bio.length > 280 ? bio.substring(0, 280) + "..." : bio;
                   return truncatedBio.split('\n').map((paragraph, i) => (
                     paragraph.trim() && <p key={i}>{paragraph}</p>
@@ -89,7 +103,7 @@ export default async function Home() {
                         <VideoEmbed 
                           url={project.videoUrl} 
                           title={project.title} 
-                          thumbnail={(project.mainImage?.asset) ? urlForOptimized(project.mainImage, { width: 900, quality: 82 }) : ""}
+                          thumbnail={(project.mainImage?.asset) ? urlForOptimized(project.mainImage, { width: 900, quality: 82 }) : null}
                         />
                       ) : (
                         <img 

@@ -2,29 +2,56 @@
 import { useState } from 'react';
 import styles from './VideoEmbed.module.css';
 
-// Extrae el ID de YouTube de los formatos habituales.
-function getYouTubeId(link) {
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-  const match = link.match(regExp);
-  return match && match[2].length === 11 ? match[2] : null;
+function stripStega(value) {
+  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
 }
 
-// Extrae el ID de Vimeo (vimeo.com/123456789 o vimeo.com/video/123456789).
-function getVimeoId(link) {
-  const regExp = /vimeo\.com\/(?:video\/)?(\d+)/;
-  const match = link.match(regExp);
+// Extrae el ID de YouTube (watch, youtu.be, embed, shorts, live).
+function getYouTubeId(link) {
+  const clean = stripStega(link);
+  if (!clean) return null;
+  const regExp = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))([a-zA-Z0-9_-]{11})/;
+  const match = clean.match(regExp);
   return match ? match[1] : null;
 }
 
-export default function VideoEmbed({ url, title, thumbnail }) {
-  const [isPlaying, setIsPlaying] = useState(false);
+// Extrae ID y hash de privacidad opcional de Vimeo (vimeo.com/123456789[/hash] o ?h=hash).
+function getVimeoData(link) {
+  const clean = stripStega(link);
+  if (!clean) return null;
+  const match = clean.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+  if (!match) return null;
 
-  if (!url) {
-    return <img src={thumbnail} alt={title} className={styles.thumbnail} loading="lazy" decoding="async" />;
+  let hash = match[2] || null;
+  if (!hash) {
+    try {
+      const parsed = new URL(clean);
+      hash = parsed.searchParams.get('h');
+    } catch {
+      hash = null;
+    }
   }
 
-  const ytId = getYouTubeId(url);
-  const vimeoId = getVimeoId(url);
+  return { id: match[1], hash };
+}
+
+export default function VideoEmbed({ url, title, thumbnail, autoPlayInitial = false }) {
+  const [isPlaying, setIsPlaying] = useState(Boolean(autoPlayInitial));
+  const cleanUrl = stripStega(url);
+
+  if (!cleanUrl) {
+    if (!thumbnail) {
+      return (
+        <div className={styles.wrapper}>
+          <span className={styles.posterFallback} />
+        </div>
+      );
+    }
+    return <img src={thumbnail} alt={title || ''} className={styles.thumbnail} loading="lazy" decoding="async" />;
+  }
+
+  const ytId = getYouTubeId(cleanUrl);
+  const vimeo = getVimeoData(cleanUrl);
   const poster = thumbnail || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null);
   const playLabel = title ? `Reproducir vídeo: ${title}` : 'Reproducir vídeo';
 
@@ -47,7 +74,7 @@ export default function VideoEmbed({ url, title, thumbnail }) {
         {isPlaying ? (
           <iframe
             src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`}
-            title={title}
+            title={title || 'Vídeo de YouTube'}
             frameBorder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -58,14 +85,22 @@ export default function VideoEmbed({ url, title, thumbnail }) {
     );
   }
 
-  if (vimeoId) {
+  if (vimeo) {
     const showPlayer = isPlaying || !poster;
+    const vimeoParams = new URLSearchParams({
+      title: '0',
+      byline: '0',
+      portrait: '0',
+    });
+    if (vimeo.hash) vimeoParams.set('h', vimeo.hash);
+    if (isPlaying) vimeoParams.set('autoplay', '1');
+
     return (
       <div className={styles.wrapper}>
         {showPlayer ? (
           <iframe
-            src={`https://player.vimeo.com/video/${vimeoId}?${isPlaying ? 'autoplay=1&' : ''}title=0&byline=0&portrait=0`}
-            title={title}
+            src={`https://player.vimeo.com/video/${vimeo.id}?${vimeoParams.toString()}`}
+            title={title || 'Vídeo de Vimeo'}
             frameBorder="0"
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
@@ -76,15 +111,17 @@ export default function VideoEmbed({ url, title, thumbnail }) {
     );
   }
 
-  // Enlace externo si la URL no es de YouTube ni Vimeo.
+  // Enlace externo si la URL no es de YouTube ni Vimeo (envuelto en .wrapper para mantener 16:9).
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={styles.fallbackLink} aria-label={playLabel}>
-      {poster ? (
-        <img src={poster} alt="" className={styles.thumbnail} loading="lazy" decoding="async" />
-      ) : (
-        <span className={styles.posterFallback} />
-      )}
-      <span className={styles.playBtn} aria-hidden="true">▶</span>
-    </a>
+    <div className={styles.wrapper}>
+      <a href={cleanUrl} target="_blank" rel="noopener noreferrer" className={styles.fallbackLink} aria-label={playLabel}>
+        {poster ? (
+          <img src={poster} alt="" className={styles.thumbnail} loading="lazy" decoding="async" />
+        ) : (
+          <span className={styles.posterFallback} />
+        )}
+        <span className={styles.playBtn} aria-hidden="true">▶</span>
+      </a>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-export default {
+const projectSchema = {
   name: 'project',
   title: 'Catálogo de Proyectos',
   type: 'document',
@@ -99,7 +99,7 @@ export default {
           name: 'youtubeVideo',
           title: 'Vídeo de YouTube / Vimeo',
           fields: [
-            { name: 'url', title: 'Enlace del Video', type: 'url' }
+            { name: 'url', title: 'Enlace del Video', type: 'url', validation: (Rule) => Rule.required() }
           ],
           preview: {
             select: { subtitle: 'url' },
@@ -158,6 +158,7 @@ export default {
       title: 'SEO Personalizado para este Proyecto',
       type: 'object',
       group: 'seo',
+      description: 'Reservado para futuras páginas individuales de proyecto (actualmente sin efecto en la web).',
       fields: [
         { name: 'metaTitle', title: 'Título SEO', type: 'string' },
         { name: 'metaDescription', title: 'Descripción SEO', type: 'text', rows: 3 },
@@ -165,3 +166,5 @@ export default {
     },
   ],
 };
+
+export default projectSchema;

@@ -1,6 +1,6 @@
 import { FileText } from 'lucide-react';
 import styles from './Studies.module.css';
-import { client } from '@/sanity/lib/client';
+import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import PageBanner from '@/components/PageBanner';
 import EmptyState from '@/components/EmptyState';
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 }
 
 export default async function StudiesPage() {
-  const data = await client.fetch(
+  const data = await sanityFetch(
     `*[_type == "studies" && _id == "studies"][0]{
       ...,
       courses[]{
@@ -25,8 +25,8 @@ export default async function StudiesPage() {
       }
     }`,
     {},
-    { next: { tags: ['studies'] } }
-  ) || {};
+    { tags: ['studies'], fallback: {} }
+  );
 
   const education = data.education || [];
   const courses = data.courses || [];
@@ -142,49 +142,55 @@ export default async function StudiesPage() {
                   <div key={cat} className={styles.softwareGroup}>
                     <h3 className={styles.groupTitle}>{categoryLabels[cat] || cat}</h3>
                     <div className={styles.softwareGrid}>
-                      {items.map((sw, i) => (
-                        <div key={i} className={`${styles.softwareCard} ${sw.level === 5 ? styles.expertCard : ''}`}>
-                          {sw.icon?.asset && (
-                            <img src={urlForOptimized(sw.icon, { width: 128, quality: 80 })} alt={sw.softwareName} className={styles.swIcon} loading="lazy" decoding="async" />
-                          )}
-                          <div className={styles.swInfo}>
-                            <div className={styles.swHeader}>
-                              <h4>{sw.softwareName}</h4>
-                              {sw.level === 5 && <span className={styles.expertBadge}>EXPERTO</span>}
-                            </div>
-                            {sw.level && (
-                              <div className={styles.swLevelContainer}>
-                                <div className={styles.progressBar}>
-                                  <div 
-                                    className={`${styles.progress} ${sw.level === 5 ? styles.shimmerBar : ''} ${styles[`level${sw.level}`]}`} 
-                                    style={{ width: `${(sw.level / 5) * 100}%` }}
-                                  ></div>
-                                </div>
-                                <div className={styles.levelDetails}>
-                                  <div className={styles.levelMetrics}>
-                                    {[1, 2, 3, 4, 5].map(n => (
-                                      <span key={n} className={`${styles.levelNum} ${n === sw.level ? styles.activeNum : ''}`}>
-                                        {n}
-                                      </span>
-                                    ))}
-                                  </div>
-                                  <span className={styles.levelText}>
-                                    {
-                                      sw.level === 5 ? 'Dominio Total' :
-                                      sw.level === 4 ? 'Avanzado' :
-                                      sw.level === 3 ? 'Intermedio' :
-                                      sw.level === 2 ? 'Básico' : 'Principiante'
-                                    }
-                                  </span>
-                                </div>
+                      {items.map((sw, i) => {
+                        const level =
+                          typeof sw.level === 'number' && !Number.isNaN(sw.level)
+                            ? Math.min(5, Math.max(1, Math.round(sw.level)))
+                            : null;
+                        return (
+                          <div key={i} className={`${styles.softwareCard} ${level === 5 ? styles.expertCard : ''}`}>
+                            {sw.icon?.asset && (
+                              <img src={urlForOptimized(sw.icon, { width: 128, quality: 80 })} alt={sw.softwareName} className={styles.swIcon} loading="lazy" decoding="async" />
+                            )}
+                            <div className={styles.swInfo}>
+                              <div className={styles.swHeader}>
+                                <h4>{sw.softwareName}</h4>
+                                {level === 5 && <span className={styles.expertBadge}>EXPERTO</span>}
                               </div>
-                            )}
-                            {sw.briefDescription && (
-                              <p className={styles.swBriefDescription}>{sw.briefDescription}</p>
-                            )}
+                              {level && (
+                                <div className={styles.swLevelContainer}>
+                                  <div className={styles.progressBar}>
+                                    <div
+                                      className={`${styles.progress} ${level === 5 ? styles.shimmerBar : ''} ${styles[`level${level}`]}`}
+                                      style={{ width: `${(level / 5) * 100}%` }}
+                                    ></div>
+                                  </div>
+                                  <div className={styles.levelDetails}>
+                                    <div className={styles.levelMetrics}>
+                                      {[1, 2, 3, 4, 5].map(n => (
+                                        <span key={n} className={`${styles.levelNum} ${n === level ? styles.activeNum : ''}`}>
+                                          {n}
+                                        </span>
+                                      ))}
+                                    </div>
+                                    <span className={styles.levelText}>
+                                      {
+                                        level === 5 ? 'Dominio Total' :
+                                        level === 4 ? 'Avanzado' :
+                                        level === 3 ? 'Intermedio' :
+                                        level === 2 ? 'Básico' : 'Principiante'
+                                      }
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                              {sw.briefDescription && (
+                                <p className={styles.swBriefDescription}>{sw.briefDescription}</p>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 ))}

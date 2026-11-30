@@ -35,14 +35,29 @@ const SocialIcons = {
 const SOCIAL_LABELS = {
   Youtube: 'YouTube',
   Instagram: 'Instagram',
+  Video: 'Vimeo',
   Mail: 'Correo electrónico',
 };
 
-export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }) {
-  const [isOpen, setIsOpen] = useState(false);
+const DEFAULT_SOCIAL_LINKS = [
+  { platform: 'Youtube', url: 'https://www.youtube.com/@Raaulinhoo' },
+  { platform: 'Instagram', url: 'https://www.instagram.com/raaulinhoo_2004/' },
+  { platform: 'Mail', url: 'https://mail.google.com/mail/?view=cm&fs=1&to=raulgarciafernandez2004@gmail.com' },
+];
+
+function stripStega(value) {
+  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
+}
+
+export default function Header({ brandName = 'RAÚL GARCÍA', socialLinks = [] }) {
+  const pathname = usePathname();
+  const [openMenuPath, setOpenMenuPath] = useState(null);
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
+
+  const isOpen = openMenuPath === pathname;
+  const closeMenu = () => setOpenMenuPath(null);
+  const toggleMenu = () => setOpenMenuPath((prev) => (prev === pathname ? null : pathname));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,7 +70,7 @@ export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false);
+      if (e.key === 'Escape') setOpenMenuPath(null);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -68,22 +83,26 @@ export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }
     return <IconComponent size={20} />;
   };
 
-  const iconsToRender = (socialLinks && socialLinks.length > 0) ? socialLinks : [
-    { platform: 'Youtube', url: 'https://www.youtube.com/@Raaulinhoo' },
-    { platform: 'Instagram', url: 'https://www.instagram.com/raaulinhoo_2004/' },
-    { platform: 'Mail', url: 'https://mail.google.com/mail/?view=cm&fs=1&to=raulgarciafernandez2004@gmail.com' }
-  ];
+  const sanitizedLinks = (Array.isArray(socialLinks) ? socialLinks : [])
+    .map((item) => ({
+      platform: stripStega(item?.platform),
+      url: stripStega(item?.url),
+    }))
+    .filter((item) => item.platform && item.url);
+
+  const iconsToRender = sanitizedLinks.length > 0 ? sanitizedLinks : DEFAULT_SOCIAL_LINKS;
+  const displayBrand = (stripStega(brandName) || 'RAÚL GARCÍA').toUpperCase();
 
   return (
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={`${styles.container} container`}>
         <Link href="/" className={`${styles.logo} uppercase`}>
-          {(brandName || "RAÚL GARCÍA").replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toUpperCase()}
+          {displayBrand}
         </Link>
 
         {/* Desktop Nav */}
         <nav className={styles.nav} aria-label="Navegación principal">
-          <div 
+          <div
             className={styles.dropdown}
             onMouseEnter={() => !isOpen && setIsOpenDropdown(true)}
             onMouseLeave={() => setIsOpenDropdown(false)}
@@ -113,11 +132,11 @@ export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }
         {/* Social Icons */}
         <div className={styles.socials}>
           {iconsToRender.map((item, i) => (
-            <a 
-              key={i} 
-              href={item.url} 
-              target="_blank" 
-              rel="noopener noreferrer" 
+            <a
+              key={`${item.platform}-${i}`}
+              href={item.url}
+              target={item.url.startsWith('mailto:') ? undefined : '_blank'}
+              rel={item.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
               className={styles.iconLink}
               data-platform={item.platform.toLowerCase()}
               aria-label={SOCIAL_LABELS[item.platform] || item.platform}
@@ -132,7 +151,7 @@ export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }
         <button
           type="button"
           className={styles.mobileToggle}
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={toggleMenu}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
           aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -144,14 +163,14 @@ export default function Header({ brandName = "RAÚL GARCÍA", socialLinks = [] }
         {isOpen && (
           <div id="mobile-navigation" className={styles.mobileMenu}>
             <div className={styles.mobileSection}>
-              <span>Proyectos</span>
-              <Link href="/portfolio/propios" className={pathname === '/portfolio/propios' ? styles.active : ''} onClick={() => setIsOpen(false)}>Proyectos Propios</Link>
-              <Link href="/portfolio/externos" className={pathname === '/portfolio/externos' ? styles.active : ''} onClick={() => setIsOpen(false)}>Trabajos Externos</Link>
+              <Link href="/portfolio" className={pathname === '/portfolio' ? styles.active : ''} onClick={closeMenu}>Proyectos</Link>
+              <Link href="/portfolio/propios" className={pathname === '/portfolio/propios' ? styles.active : ''} onClick={closeMenu}>Proyectos Propios</Link>
+              <Link href="/portfolio/externos" className={pathname === '/portfolio/externos' ? styles.active : ''} onClick={closeMenu}>Trabajos Externos</Link>
             </div>
-            <Link href="/sobre-mi" className={pathname === '/sobre-mi' ? styles.active : ''} onClick={() => setIsOpen(false)}>Sobre Mí</Link>
-            <Link href="/equipo" className={pathname === '/equipo' ? styles.active : ''} onClick={() => setIsOpen(false)}>Equipo</Link>
-            <Link href="/estudios" className={pathname === '/estudios' ? styles.active : ''} onClick={() => setIsOpen(false)}>Estudios</Link>
-            <Link href="/contacto" className={pathname === '/contacto' ? styles.active : ''} onClick={() => setIsOpen(false)}>Contacto</Link>
+            <Link href="/sobre-mi" className={pathname === '/sobre-mi' ? styles.active : ''} onClick={closeMenu}>Sobre Mí</Link>
+            <Link href="/equipo" className={pathname === '/equipo' ? styles.active : ''} onClick={closeMenu}>Equipo</Link>
+            <Link href="/estudios" className={pathname === '/estudios' ? styles.active : ''} onClick={closeMenu}>Estudios</Link>
+            <Link href="/contacto" className={pathname === '/contacto' ? styles.active : ''} onClick={closeMenu}>Contacto</Link>
           </div>
         )}
       </div>

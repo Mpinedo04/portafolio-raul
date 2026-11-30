@@ -1,4 +1,4 @@
-export default {
+const contactSchema = {
   name: 'contact',
   title: 'Página de Contacto',
   type: 'document',
@@ -55,3 +55,5 @@ export default {
     },
   ],
 };
+
+export default contactSchema;

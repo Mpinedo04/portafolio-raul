@@ -169,25 +169,25 @@
   background: rgba(0, 128, 128, 0.1);
 }
 
-.socials a .icon-fill {
+.socials a :global(.icon-fill) {
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.socials a .icon-stroke {
+.socials a :global(.icon-stroke) {
   opacity: 1;
   transition: opacity 0.3s ease;
 }
 
-.socials a .icon-bg {
+.socials a :global(.icon-bg) {
   display: none;
 }
 
-.socials a:hover .icon-fill {
+.socials a:hover :global(.icon-fill) {
   opacity: 1;
 }
 
-.socials a:hover .icon-stroke {
+.socials a:hover :global(.icon-stroke) {
   opacity: 0;
 }
 
@@ -203,6 +203,11 @@
 .socials a[data-platform="instagram"]:hover {
   color: #E1306C;
   background: rgba(225, 48, 108, 0.1);
+}
+
+.socials a[data-platform="video"]:hover {
+  color: #1AB7EA;
+  background: rgba(26, 183, 234, 0.1);
 }
 
 .socials a[data-platform="mail"]:hover {

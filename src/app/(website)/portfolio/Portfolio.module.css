@@ -239,7 +239,8 @@
 .hubOverlay p {
   font-size: clamp(0.8rem, 1.2vw, 0.95rem);
   color: var(--color-text-secondary);
-  white-space: nowrap;
+  max-width: 34ch;
+  text-wrap: balance;
   margin: 0 auto;
   line-height: 1.6;
 }

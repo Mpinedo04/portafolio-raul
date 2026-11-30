@@ -353,6 +353,23 @@
   margin-top: 4px;
 }
 
+@media (hover: none), (pointer: coarse) {
+  .levelDetails {
+    max-height: 45px;
+    opacity: 1;
+    margin-top: 4px;
+  }
+
+  .progressBar::before {
+    opacity: 1;
+  }
+
+  .levelMetrics,
+  .levelText {
+    transform: translateY(0);
+  }
+}
+
 .levelMetrics {
   display: flex;
   position: relative;
