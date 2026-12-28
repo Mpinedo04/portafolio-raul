@@ -3,8 +3,10 @@ const aboutSchema = {
   title: 'Sobre Mí',
   type: 'document',
   groups: [
-    { name: 'content', title: '📝 Contenido' },
-    { name: 'timeline', title: '📖 Timeline / Etapas' },
+    { name: 'header', title: 'Cabecera' },
+    { name: 'content', title: 'Biografía y CV', default: true },
+    { name: 'timeline', title: 'Trayectoria' },
+    { name: 'gallery', title: 'Galería en acción' },
   ],
   fields: [
     {
@@ -22,21 +24,21 @@ const aboutSchema = {
       title: 'Título de la Sección',
       type: 'string',
       initialValue: 'BIO & TRAYECTORIA',
-      group: 'content',
+      group: 'header',
     },
     {
       name: 'subtitle',
       title: 'Subtítulo',
       type: 'string',
       initialValue: 'La evolución de un apasionado por el séptimo arte.',
-      group: 'content',
+      group: 'header',
     },
     {
       name: 'bannerImage',
       title: 'Imagen de Fondo del Banner',
       type: 'image',
       options: { hotspot: true },
-      group: 'content',
+      group: 'header',
       description: 'Foto que aparecerá de fondo en la cabecera de la página.',
     },
     {
@@ -48,7 +50,8 @@ const aboutSchema = {
     },
     {
       name: 'bio',
-      title: 'Biografía Principal',
+      title: 'Biografía principal',
+      description: 'Inicio usa los primeros 280 caracteres si dejas vacío el resumen de portada.',
       type: 'text',
       rows: 10,
       group: 'content',
@@ -96,13 +99,13 @@ const aboutSchema = {
       title: 'Título de Galería',
       type: 'string',
       initialValue: 'EN ACCIÓN',
-      group: 'content',
+      group: 'gallery',
     },
     {
       name: 'galleryEffect',
       title: 'Efecto de Transición de la Galería',
       type: 'string',
-      group: 'content',
+      group: 'gallery',
       description: 'Elige cómo se animan las páginas de fotos al cambiar.',
       options: {
         list: [
@@ -119,7 +122,7 @@ const aboutSchema = {
       title: 'Fotos en Acción / Rodaje',
       type: 'array',
       of: [{ type: 'image', options: { hotspot: true } }],
-      group: 'content',
+      group: 'gallery',
     },
   ],
 };

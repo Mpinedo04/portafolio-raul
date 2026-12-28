@@ -2,6 +2,12 @@ const homeSchema = {
   name: 'home',
   title: 'Página de Inicio',
   type: 'document',
+  fieldsets: [
+    { name: 'cover', title: 'Portada y textos' },
+    { name: 'image', title: 'Imagen de fondo' },
+    { name: 'actions', title: 'Botones de acción' },
+    { name: 'intro', title: 'Acerca de mí' },
+  ],
   fields: [
     {
       name: 'locale',
@@ -22,6 +28,7 @@ const homeSchema = {
     },
     {
       name: 'nameLine1',
+      fieldset: 'cover',
       title: 'Línea 1 del Título (Arriba)',
       type: 'string',
       initialValue: 'PORTAFOLIO',
@@ -29,6 +36,7 @@ const homeSchema = {
     },
     {
       name: 'name',
+      fieldset: 'cover',
       title: 'Línea 2 del Título (Abajo)',
       type: 'string',
       initialValue: 'RAÚL GARCÍA',
@@ -36,24 +44,28 @@ const homeSchema = {
     },
     {
       name: 'subHeadline',
+      fieldset: 'cover',
       title: 'Antetítulo (Texto sobre el nombre)',
       type: 'string',
       initialValue: 'CREANDO HISTORIAS A TRAVÉS DEL VISOR',
     },
     {
       name: 'headline',
+      fieldset: 'cover',
       title: 'Titular de Portada',
       type: 'string',
       initialValue: 'Filmmaker & Editor de Vídeo',
     },
     {
       name: 'heroImage',
+      fieldset: 'image',
       title: 'Imagen de Fondo (Hero)',
       type: 'image',
       options: { hotspot: true },
     },
     {
       name: 'heroButtons',
+      fieldset: 'actions',
       title: 'Botones de Acción',
       type: 'object',
       fields: [
@@ -62,6 +74,15 @@ const homeSchema = {
         { name: 'secondaryText', title: 'Texto Botón 2', type: 'string', initialValue: 'Trabajemos Juntos' },
         { name: 'secondaryUrl', title: 'Enlace Botón 2', type: 'string', initialValue: '/contacto' },
       ],
+    },
+    {
+      name: 'introSummary',
+      title: 'Resumen de portada (opcional)',
+      type: 'text',
+      fieldset: 'intro',
+      rows: 4,
+      description: 'Si lo dejas vacío, se usarán los primeros 280 caracteres de la biografía de Sobre mí.',
+      validation: (Rule) => Rule.max(280),
     },
   ],
 };

@@ -33,23 +33,29 @@ flowchart TD
 - [`src/sanity/presentation/resolve.js`](../src/sanity/presentation/resolve.js) conecta cada tipo de documento con sus rutas públicas reales para Presentation (los proyectos resuelven a `/portfolio/propios`, `/portfolio/externos` y `/` si están destacados).
 - [`src/sanity/lib/client.js`](../src/sanity/lib/client.js) y [`src/sanity/lib/fetch.js`](../src/sanity/lib/fetch.js) gestionan las lecturas públicas (con `useCdn: false` para evitar doble caché con ISR/webhook) y las lecturas de borradores en Draft Mode.
 
-### Menú que se ve en el panel (7 secciones)
+### Dónde editar cada parte de la web
 
-| Entrada del menú | Tipo de contenido | Cómo lo abre el panel |
-|---|---|---|
-| `1. INICIO` | `home` | Documento singleton con ID fijo `home`. |
-| `2. PROYECTOS → Todos los proyectos` | `project` | `documentTypeList` completa, ordenada por `orderRank asc` (recibe los intents de búsqueda/edición). |
-| `2. PROYECTOS → Proyectos propios` | `project` | Lista filtrada por `category == "propio"`. El botón `+` pre-rellena `category: "propio"`. |
-| `2. PROYECTOS → Trabajos externos` | `project` | Lista filtrada por `category == "externo"`. El botón `+` pre-rellena `category: "externo"`. |
-| `2. PROYECTOS → Destacados en Inicio` | `project` | Lista filtrada por `featured == true`. El botón `+` pre-rellena `featured: true`. |
-| `3. SOBRE MÍ` | `about` | Documento singleton con ID fijo `about`. |
-| `4. EQUIPO → Inventario completo` | `equipment` | `documentTypeList` de documentos ordenada por `orderRank asc`. |
-| `4. EQUIPO → Estación de edición` | `workstation` | Documento singleton con ID fijo `workstation` (cabecera de `/equipo` + componentes del PC). |
-| `5. ESTUDIOS Y CONOCIMIENTOS` | `studies` | Documento singleton con ID fijo `studies` (pestañas Cabecera, Formación, Cursos y Software). |
-| `6. CONTACTO` | `contact` | Documento singleton con ID fijo `contact`. |
-| `7. CONFIGURACIÓN GLOBAL` | `settings` | Documento singleton con ID fijo `settings` (pestañas Configuración Global y Banners de Proyectos). |
+| Sección | Qué puedes editar |
+|---|---|
+| 1. Inicio | Portada, imagen, botones y resumen opcional. También puedes abrir la biografía y los proyectos destacados. |
+| 2. Proyectos → Página principal de proyectos | Título, subtítulo y banner de `/portfolio`. |
+| 2. Proyectos → Proyectos propios | En **Cabecera y banner** cambias la página. En **Listado de proyectos** editas trabajos. El botón `+` preselecciona la categoría propia. |
+| 2. Proyectos → Trabajos externos | Cabecera y listado independientes de los propios. El botón `+` preselecciona la categoría externa. |
+| 2. Proyectos → Todos los proyectos | Catálogo completo. |
+| 2. Proyectos → Destacados en Inicio | Mismos proyectos que en Inicio. Para destacar un trabajo existente, abre su ficha y activa la casilla de destacado. El botón `+` crea un trabajo nuevo. |
+| 3. Sobre mí | Cabecera, Biografía y CV, Trayectoria y Galería en acción. |
+| 4. Equipo | Cabecera, inventario completo, filtros de Vídeo, Sonido, Iluminación y Extras, y estación de edición. Al crear un equipo elige su categoría en la ficha. |
+| 5. Estudios y conocimientos | Cabecera, Formación, Cursos y Software. |
+| 6. Contacto | Cabecera, disponibilidad y correo compartido con el pie de página. El identificador de Formspree está en **Configuración avanzada del formulario**. |
+| 7. Configuración global | Identidad, redes sociales, descripción del pie, tipografías y fondo. |
 
-Por tanto, hay **seis documentos singleton** (`home`, `about`, `contact`, `studies`, `workstation` y `settings`) y **dos tipos de colección** (`project` y `equipment`).
+### Antes de publicar o descartar
+
+**Una misma ficha puede abrirse desde varios menús.** El documento `settings` guarda los ajustes globales, las tres cabeceras de Proyectos y el correo. El documento `workstation` guarda la cabecera de Equipo y los componentes del ordenador. Sanity publica o descarta el borrador completo. Usa **Revisar el documento completo** para comprobar si hay otros cambios pendientes.
+
+Los accesos de Inicio abren la misma biografía y las mismas fichas de proyectos que sus secciones principales. Los filtros de Equipo utilizan el mismo inventario.
+
+La web utiliza **seis documentos con ID fijo** (`home`, `about`, `contact`, `studies`, `workstation` y `settings`) y **dos tipos de colección** (`project` y `equipment`).
 
 En [`sanity.config.js`](../sanity.config.js), `schema.templates` impide crear documentos nuevos para los tipos singleton y añade las plantillas preconfiguradas de `project`, mientras `document.actions` limita las acciones de los singletons para evitar duplicaciones o borrados accidentales.
 
@@ -79,7 +85,7 @@ Esquema: [`src/sanity/schemaTypes/home.js`](../src/sanity/schemaTypes/home.js). 
 | `subHeadline`, `headline` | Antetítulo y texto descriptivo del Hero. |
 | `heroImage` | Fondo del Hero; también sirve como imagen social por defecto para Open Graph/Twitter. |
 | `heroButtons.primaryText`, `primaryUrl`, `secondaryText`, `secondaryUrl` | Textos y destinos de los dos botones de portada (`primaryUrl` usa `/portfolio` por defecto). |
-| `locale` | **Sin uso actual**; está oculto en el editor. |
+| `introSummary` | Resumen opcional de hasta 280 caracteres. Si lo dejas vacío, Inicio usa los primeros 280 caracteres de la biografía. |
 
 ### Proyectos — tipo `project`
 
@@ -87,7 +93,8 @@ Esquema: [`src/sanity/schemaTypes/project.js`](../src/sanity/schemaTypes/project
 
 | Campo | Pestaña | Uso actual |
 |---|---|---|
-| `orderRank` | General | Ordena los proyectos en las listas (`orderRank asc`). |
+| `orderRank` | General | Ordena el catálogo y los destacados sin número propio. |
+| `featuredOrder` | General | Solo aparece al destacar un proyecto. Los destacados con número van primero, de menor a mayor. En caso de empate se usa el orden del catálogo y después la fecha de creación más reciente. |
 | `title`, `subtitle`, `category`, `customLabel`, `featured` | General | Textos, segmentación (propio/externo), badge y destacados en Inicio. |
 | `mainImage` | Medios | Portada/miniatura del proyecto. |
 | `videoUrl` | Medios | Reproductor *click-to-play* de YouTube (incluidos Shorts y Live), Vimeo (incluidos vídeos privados con hash `h`) o enlace externo. |
@@ -130,27 +137,24 @@ No hay campos de este esquema sin uso actual.
 
 ### Equipo — tipos `equipment` y `workstation`
 
-Esquemas: [`equipment.js`](../src/sanity/schemaTypes/equipment.js) y [`workstation.js`](../src/sanity/schemaTypes/workstation.js) (pestañas: `🖼️ Cabecera`, `🖥️ Componentes`). Página: `/equipo`.
+Esquemas: [`equipment.js`](../src/sanity/schemaTypes/equipment.js) y [`workstation.js`](../src/sanity/schemaTypes/workstation.js). El menú separa la cabecera de los componentes del ordenador. Ambos aparecen en `/equipo`.
 
 - Cada documento `equipment` utiliza `orderRank`, `name`, `category`, `model`, `specs` e `image`.
 - El singleton `workstation` utiliza `title`, `subtitle`, `bannerImage` y `components[]` (`componentName`, `value`, `specs`).
 
 No hay campos de estos esquemas sin uso actual.
 
-### Configuración global — tipo `settings`
+### Datos compartidos en `settings`
 
-Esquema: [`src/sanity/schemaTypes/settings.js`](../src/sanity/schemaTypes/settings.js). Se divide en dos pestañas:
+[SharedDocumentInput.jsx](../src/sanity/lib/SharedDocumentInput.jsx) limita los grupos visibles según [editorSections.js](../src/sanity/lib/editorSections.js). El documento conserva los nombres de campo originales. Desde Presentation o fuera de estas vistas se muestra el formulario completo.
 
-1. **`⚙️ CONFIGURACIÓN GLOBAL`** (con tres grupos de campos):
-   - *Identidad y navegación*: `brandName`, `socialLinks[]` (`platform` y `url` obligatorios, acepta `http`, `https` y `mailto`).
-   - *Pie de página y contacto*: `contactEmail` y `footerDescription`.
-   - *Tipografía y fondo*: `logoFont`, `headingFont`, `subtitleFont`, `bodyFont`, `backgroundGradient` (8 opciones únicas).
-2. **`🎬 BANNERS DE PROYECTOS`**:
-   - `portfolioTitle`, `portfolioSubtitle`, `portfolioBanner` (`/portfolio`).
-   - `propiosTitle`, `propiosSubtitle`, `propiosBanner` (`/portfolio/propios`).
-   - `externosTitle`, `externosSubtitle`, `externosBanner` (`/portfolio/externos`).
-
-El campo oculto `locale` permanece sin uso actual.
+| Acceso | Campos |
+|---|---|
+| Configuración global | `brandName`, `socialLinks`, `footerDescription`, `logoFont`, `headingFont`, `subtitleFont`, `bodyFont`, `backgroundGradient` |
+| Contacto → Correo electrónico y pie de página | `contactEmail`. El enlace de correo en Redes sociales se configura por separado. |
+| Proyectos → Página principal de proyectos | `portfolioTitle`, `portfolioSubtitle`, `portfolioBanner` |
+| Proyectos → Proyectos propios → Cabecera y banner | `propiosTitle`, `propiosSubtitle`, `propiosBanner` |
+| Proyectos → Trabajos externos → Cabecera y banner | `externosTitle`, `externosSubtitle`, `externosBanner` |
 
 ## 4. Campos ocultos y contenido ausente
 

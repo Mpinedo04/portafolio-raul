@@ -3,30 +3,30 @@ const workstationSchema = {
   title: 'Estación de Edición',
   type: 'document',
   icon: () => '🖥️',
-  groups: [
-    { name: 'header', title: '🖼️ Cabecera', default: true },
-    { name: 'hardware', title: '🖥️ Componentes' },
+  fieldsets: [
+    { name: 'equipmentHeader', title: 'Cabecera de Equipo' },
+    { name: 'hardware', title: 'Estación de edición' },
   ],
   fields: [
     {
       name: 'title',
       title: 'Título de la Sección',
       type: 'string',
-      group: 'header',
+      fieldset: 'equipmentHeader',
       initialValue: 'EQUIPO TÉCNICO',
     },
     {
       name: 'subtitle',
       title: 'Subtítulo',
       type: 'string',
-      group: 'header',
+      fieldset: 'equipmentHeader',
       initialValue: 'Herramientas de alta gama para resultados cinematográficos.',
     },
     {
       name: 'bannerImage',
       title: 'Imagen de Fondo Cabecera (Página Equipo)',
       type: 'image',
-      group: 'header',
+      fieldset: 'equipmentHeader',
       options: { hotspot: true },
       description: 'Esta foto aparecerá de fondo en el banner principal de la página /equipo',
     },
@@ -34,7 +34,7 @@ const workstationSchema = {
       name: 'components',
       title: 'Componentes del PC',
       type: 'array',
-      group: 'hardware',
+      fieldset: 'hardware',
       of: [
         {
           type: 'object',

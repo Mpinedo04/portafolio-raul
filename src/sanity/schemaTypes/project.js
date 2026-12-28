@@ -15,10 +15,18 @@ const projectSchema = {
       by: [{ field: 'orderRank', direction: 'asc' }],
     },
   ],
+  preview: {
+    select: { title: 'title', media: 'mainImage', featured: 'featured', featuredOrder: 'featuredOrder', orderRank: 'orderRank' },
+    prepare({ title, media, featured, featuredOrder, orderRank }) {
+      const catalog = `Catálogo · ${orderRank ?? 'sin número'}`;
+      const subtitle = featured ? `${catalog}   |   Inicio · ${featuredOrder ?? 'orden del catálogo'}` : catalog;
+      return { title, media, subtitle };
+    },
+  },
   fields: [
     {
       name: 'orderRank',
-      title: '📌 Orden de Aparición',
+      title: 'Orden en el catálogo',
       type: 'number',
       group: 'general',
       description: 'Número más bajo = aparece primero. Usa 10, 20, 30... para poder intercalar después.',
@@ -147,6 +155,15 @@ const projectSchema = {
       type: 'boolean',
       group: 'general',
       initialValue: false,
+    },
+    {
+      name: 'featuredOrder',
+      title: 'Orden en destacados de Inicio (opcional)',
+      type: 'number',
+      group: 'general',
+      hidden: ({ document }) => !document?.featured,
+      description: 'Los destacados con número aparecen primero, de menor a mayor. El resto sigue el orden del catálogo.',
+      validation: (Rule) => Rule.integer().min(0),
     },
     {
       name: 'seo',

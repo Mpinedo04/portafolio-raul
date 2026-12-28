@@ -5,7 +5,7 @@ import styles from './page.module.css';
 import { sanityFetch } from '@/sanity/lib/fetch';
 import { urlForOptimized } from '@/sanity/lib/image';
 import ProjectMedia from '@/components/ProjectMedia';
-import { stripStega } from '@/lib/normalize';
+import { featuredQuery, homeSummary } from '@/lib/home';
 import { buildMetadata } from '@/lib/seo';
 
 export async function generateMetadata() {
@@ -21,23 +21,17 @@ export default async function Home() {
         subHeadline,
         headline,
         heroImage,
-        heroButtons
+        heroButtons,
+        introSummary
       }`,
       {},
       { tags: ['home'], fallback: {} },
     ),
     sanityFetch(`*[_type == "about" && _id == "about"][0]{ bio }`, {}, { tags: ['about'], fallback: { bio: '' } }),
-    sanityFetch(
-      `*[_type == "project" && featured == true] | order(orderRank asc, _createdAt desc) {
-        _id, title, subtitle, customLabel, year, role, category, videoUrl, mainImage
-      }`,
-      {},
-      { tags: ['project'], fallback: [] },
-    ),
+    sanityFetch(featuredQuery, {}, { tags: ['project'], fallback: [] }),
   ]);
 
-  const bio = stripStega(about.bio);
-  const excerpt = bio.length > 280 ? bio.slice(0, 280) + '...' : bio;
+  const excerpt = homeSummary(home.introSummary, about.bio);
 
   return (
     <>

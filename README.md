@@ -17,6 +17,9 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
 ## ✨ Características y Funcionalidades
 
 ### 1. Gestión de Contenido Headless (Sanity Studio v5)
+
+Consulta la [guía del panel](docs/GUIA-ADMIN-SANITY-Y-CAMPOS.md) para localizar las cabeceras de cada página, editar el resumen de Inicio y ordenar los destacados. En las vistas compartidas, **Revisar el documento completo** permite ver qué otros cambios se publicarían junto con la sección actual.
+
 - **Centro de mando integrado (`/admin`):** Acceso al CMS embebido dentro de la propia aplicación Next.js mediante `sanity/structure`.
 - **Visual Editing & Draft Mode (`/api/draft` y `/api/disable-draft`):** Integración protegida con Sanity Presentation Tool (`defineEnableDraftMode`) para previsualizar borradores en vivo antes de publicar.
 - **Revalidación bajo demanda (`/api/revalidate`):** Webhook autenticado (cabecera `x-sanity-revalidate-secret` / Bearer) que invalida etiquetas (`revalidateTag`) y el layout para refrescar el contenido cacheado al instante.
