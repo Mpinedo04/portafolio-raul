@@ -33,29 +33,25 @@ export default async function AboutPage() {
       galleryTitle, galleryEffect, actionPhotos
     }`,
     {},
-    { tags: ['about'], fallback: {} }
+    { tags: ['about'], fallback: {} },
   );
 
   const stages = about.stages || [];
-  const bannerImg = about.bannerImage?.asset ? urlForOptimized(about.bannerImage, { width: 2400, quality: 90 }) : null;
+  const bannerImg = about.bannerImage?.asset
+    ? urlForOptimized(about.bannerImage, { width: 2400, quality: 90 })
+    : null;
   const bannerFocalPoint = about.bannerImage?.hotspot || null;
   const validActionPhotos = Array.isArray(about.actionPhotos)
     ? about.actionPhotos.filter((photo) => Boolean(photo?.asset))
     : [];
   const hasActionPhotos = validActionPhotos.length > 0;
-  const cvDownloadUrl = about.cvUrl
-    ? `${about.cvUrl}${about.cvUrl.includes('?') ? '&' : '?'}dl=`
-    : null;
-
-  const KNOWN_EFFECTS = ['cube', 'sweep', 'cards', 'fade'];
-  const rawEffect = about.galleryEffect || '';
-  const resolvedEffect = KNOWN_EFFECTS.find(k => rawEffect.includes(k)) || 'cube';
+  const cvDownloadUrl = about.cvUrl ? `${about.cvUrl}${about.cvUrl.includes('?') ? '&' : '?'}dl=` : null;
 
   return (
     <>
       <PageBanner
-        title={about.title || "BIO & TRAYECTORIA"}
-        subtitle={about.subtitle || "La evolución de un apasionado por el séptimo arte."}
+        title={about.title || 'BIO & TRAYECTORIA'}
+        subtitle={about.subtitle || 'La evolución de un apasionado por el séptimo arte.'}
         backgroundImage={bannerImg}
         focalPoint={bannerFocalPoint}
       />
@@ -65,19 +61,21 @@ export default async function AboutPage() {
         <section className={styles.intro}>
           <div className="container">
             <div className={styles.introGrid}>
-              <div className={styles.imageCol}>
-                <div className={styles.profileBox}>
-                  <img
-                    src={about.profileImage?.asset ? urlForOptimized(about.profileImage, { width: 900, quality: 82 }) : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1974&auto=format&fit=crop"}
-                    alt="Raúl García"
-                    decoding="async"
-                  />
+              {about.profileImage?.asset && (
+                <div className={styles.imageCol}>
+                  <div className={styles.profileBox}>
+                    <img
+                      src={urlForOptimized(about.profileImage, { width: 900, quality: 82 })}
+                      alt="Raúl García"
+                      decoding="async"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
               <div className={styles.textCol}>
-                <h2>{about.storyTitle || "CÓMO LLEGUÉ AQUÍ"}</h2>
+                <h2>{about.storyTitle || 'CÓMO LLEGUÉ AQUÍ'}</h2>
                 <p className="text-justified" style={{ whiteSpace: 'pre-line' }}>
-                  {about.bio || ""}
+                  {about.bio || ''}
                 </p>
                 {cvDownloadUrl && (
                   <a
@@ -104,10 +102,19 @@ export default async function AboutPage() {
               <h2 className={styles.timelineTitle}>MI TRAYECTORIA</h2>
               <div className={styles.timelineList}>
                 {stages.map((stage, i) => (
-                  <div key={i} className={`${styles.timelineItem} ${i % 2 !== 0 ? styles.reverse : ''}`}>
+                  <div
+                    key={stage._key}
+                    data-reveal
+                    className={`${styles.timelineItem} ${i % 2 !== 0 ? styles.reverse : ''}`}
+                  >
                     <div className={styles.timelineImage}>
                       {stage.stageImage?.asset ? (
-                        <img src={urlForOptimized(stage.stageImage, { width: 900, quality: 82 })} alt={stage.stageTitle || `Etapa ${i + 1}`} loading="lazy" decoding="async" />
+                        <img
+                          src={urlForOptimized(stage.stageImage, { width: 900, quality: 82 })}
+                          alt={stage.stageTitle || `Etapa ${i + 1}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
                       ) : (
                         <div className={styles.imagePlaceholder}></div>
                       )}
@@ -131,9 +138,9 @@ export default async function AboutPage() {
         {hasActionPhotos && (
           <section className={styles.gallery}>
             <div className="container">
-              <h2 className={styles.timelineTitle}>{about.galleryTitle || "EN ACCIÓN"}</h2>
+              <h2 className={styles.timelineTitle}>{about.galleryTitle || 'EN ACCIÓN'}</h2>
 
-              <ActionGallery photos={validActionPhotos} effect={resolvedEffect} />
+              <ActionGallery photos={validActionPhotos} effect={about.galleryEffect} />
             </div>
           </section>
         )}

@@ -1,3 +1,5 @@
+import { softwareCategories } from '../../lib/categories.js';
+
 const studiesSchema = {
   name: 'studies',
   title: 'Estudios y Conocimientos',
@@ -88,13 +90,7 @@ const studiesSchema = {
               title: 'Categoría',
               type: 'string',
               options: {
-                list: [
-                  { title: 'Edición de Vídeo', value: 'video' },
-                  { title: 'Audio / Sonido', value: 'audio' },
-                  { title: 'Edición Fotográfica / Diseño', value: 'design' },
-                  { title: 'Efectos Visuales / Animación', value: 'vfx' },
-                  { title: 'Otros', value: 'other' },
-                ],
+                list: softwareCategories,
               },
             },
             {

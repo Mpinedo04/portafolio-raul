@@ -2,13 +2,11 @@ const projectSchema = {
   name: 'project',
   title: 'Catálogo de Proyectos',
   type: 'document',
-  // Icono visual en el panel
   icon: () => '🎬',
   groups: [
     { name: 'general', title: '📌 General', default: true },
     { name: 'media', title: '🖼️ Medios' },
     { name: 'details', title: '📝 Detalles' },
-    { name: 'seo', title: '🔍 SEO' },
   ],
   orderings: [
     {
@@ -35,14 +33,9 @@ const projectSchema = {
     },
     {
       name: 'slug',
+      hidden: true,
       title: 'Slug',
       type: 'slug',
-      group: 'general',
-      options: {
-        source: 'title',
-        maxLength: 96,
-      },
-      validation: (Rule) => Rule.required(),
     },
     {
       name: 'subtitle',
@@ -113,6 +106,7 @@ const projectSchema = {
     },
     {
       name: 'audioUrl',
+      hidden: true,
       title: 'Enlace de Audio',
       type: 'url',
       group: 'media',
@@ -140,6 +134,7 @@ const projectSchema = {
     },
     {
       name: 'tags',
+      hidden: true,
       title: 'Etiquetas',
       type: 'array',
       group: 'details',
@@ -155,9 +150,9 @@ const projectSchema = {
     },
     {
       name: 'seo',
+      hidden: true,
       title: 'SEO Personalizado para este Proyecto',
       type: 'object',
-      group: 'seo',
       description: 'Reservado para futuras páginas individuales de proyecto (actualmente sin efecto en la web).',
       fields: [
         { name: 'metaTitle', title: 'Título SEO', type: 'string' },

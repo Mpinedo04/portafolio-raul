@@ -3,9 +3,6 @@
 :root {
   /* Escala de grises */
   --color-bg-primary: #0a0a0a;
-  --color-bg-secondary: #141414;
-  --color-bg-card: rgba(22, 22, 22, 0.75);
-  --color-bg-elevated: #222222;
 
   /* Textos */
   --color-text-primary: #f0f0f0;
@@ -16,7 +13,6 @@
   --color-accent: #30d5c8;
   --color-accent-light: #30d5c8;
   --color-accent-bright: #30d5c8;
-  --color-accent-dark: #1a9e94;
 
   /* Gradientes */
   --gradient-bg: linear-gradient(180deg, #383838 0%, #1a1a1a 45%, #060606 100%);
@@ -26,7 +22,6 @@
   /* Bordes */
   --color-border: rgba(255, 255, 255, 0.08);
   --color-border-accent: rgba(48, 213, 200, 0.35);
-  --color-border-glow: rgba(48, 213, 200, 0.2);
 
   /* Tipografía (4 niveles) */
   --font-logo: 'Poppins', sans-serif;
@@ -40,7 +35,6 @@
 
   /* Efectos */
   --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
-  --shadow-blue: 0 0 30px rgba(48, 213, 200, 0.15);
   --border-radius: 16px;
   --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -199,21 +193,6 @@ section + section::before {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes fadeInLeft {
-  from { opacity: 0; transform: translateX(-40px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fadeInRight {
-  from { opacity: 0; transform: translateX(40px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -223,26 +202,6 @@ section + section::before {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   33% { transform: translateY(-12px) rotate(1deg); }
   66% { transform: translateY(6px) rotate(-1deg); }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.15); }
-}
-
-@keyframes slideInFromBottom {
-  from { opacity: 0; transform: translateY(60px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.9); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes borderGlow {
-  0%, 100% { border-color: var(--color-border); }
-  50% { border-color: var(--color-border-accent); }
 }
 
 .fade-in {
@@ -297,22 +256,8 @@ section + section::before {
     transition: none;
   }
 
-  [class*="header"],
-  [class*="footer"],
-  [class*="section"],
-  [class*="Section"],
-  [class*="intro"],
-  [class*="Intro"],
-  [class*="featured"],
-  [class*="Featured"],
-  [class*="card"],
-  [class*="Card"],
-  [class*="hub"],
-  [class*="Hub"],
-  [class*="lightbox"],
-  [class*="Lightbox"],
-  [class*="navBtn"] {
-    backdrop-filter: none !important;
+  :root {
+    --surface-filter: none;
   }
 }
 
@@ -347,19 +292,4 @@ section + section::before {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent-light);
-}
-
-/* ===== TEXT GRADIENTS ===== */
-.text-gradient {
-  background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-gradient-blue {
-  background: var(--gradient-blue);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }

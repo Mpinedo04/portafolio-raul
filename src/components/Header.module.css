@@ -39,8 +39,8 @@
 
 .scrolled {
   background: rgba(10, 10, 10, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-filter, blur(16px));
+  -webkit-backdrop-filter: var(--surface-filter, blur(16px));
   height: 65px;
   border-bottom-color: rgba(255, 255, 255, 0.05);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
@@ -271,6 +271,10 @@
   z-index: 2000; /* Above the mobile menu overlay */
 }
 
+.mobileMenu {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .nav, .socials {
     display: none;
@@ -319,19 +323,11 @@
     width: 80%;
   }
 
-  .mobileSection span {
-    font-size: 0.75rem;
-    color: var(--color-accent);
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    font-weight: 800;
-  }
-
   .mobileSection a {
     font-size: 1.2rem;
   }
 
-  .mobileMenu a.active, .mobileSection a.active {
+  .mobileMenu a.active {
     color: var(--color-accent-light);
   }
 }

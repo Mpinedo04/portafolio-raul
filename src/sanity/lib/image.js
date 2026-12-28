@@ -3,10 +3,6 @@ import { client } from './client';
 
 const builder = createImageUrlBuilder(client);
 
-export function urlFor(source) {
-  return builder.image(source);
-}
-
 export function urlForOptimized(source, options = {}) {
   if (!source) return null;
 

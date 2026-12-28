@@ -1,3 +1,5 @@
+import { fontOptions, gradientOptions } from '../../lib/theme.js';
+
 const settingsSchema = {
   name: 'settings',
   title: 'Configuración Global y Banners de Proyectos',
@@ -27,11 +29,6 @@ const settingsSchema = {
     {
       name: 'globalStyle',
       title: 'Tipografía y fondo',
-      options: { collapsible: true, collapsed: false },
-    },
-    {
-      name: 'globalSeo',
-      title: 'SEO global',
       options: { collapsible: true, collapsed: false },
     },
     {
@@ -141,6 +138,7 @@ const settingsSchema = {
     },
     {
       name: 'contactPhone',
+      hidden: true,
       title: 'Teléfono / WhatsApp',
       type: 'string',
       group: 'global',
@@ -148,6 +146,7 @@ const settingsSchema = {
     },
     {
       name: 'contactLocation',
+      hidden: true,
       title: 'Ubicación / Disponibilidad',
       type: 'string',
       group: 'global',
@@ -207,14 +206,7 @@ const settingsSchema = {
       fieldset: 'globalStyle',
       description: 'Fuente para "RAÚL GARCÍA" en la cabecera y el pie de página.',
       options: {
-        list: [
-          { title: 'Poppins (Llamativa y con cuerpo)', value: 'Poppins' },
-          { title: 'Bebas Neue (Alta y cinematográfica)', value: 'Bebas+Neue' },
-          { title: 'Oswald (Condensada e impactante)', value: 'Oswald' },
-          { title: 'Playfair Display (Elegante, con serifa)', value: 'Playfair+Display' },
-          { title: 'Raleway (Fina y sofisticada)', value: 'Raleway' },
-          { title: 'Inter (Limpia y moderna)', value: 'Inter' },
-        ]
+        list: fontOptions.logoFont,
       },
       initialValue: 'Poppins',
     },
@@ -226,13 +218,7 @@ const settingsSchema = {
       fieldset: 'globalStyle',
       description: 'Para títulos grandes de sección: "EQUIPO TÉCNICO", "FORMACIÓN ACADÉMICA", banners...',
       options: {
-        list: [
-          { title: 'Poppins (Llamativa y con cuerpo)', value: 'Poppins' },
-          { title: 'Oswald (Condensada e impactante)', value: 'Oswald' },
-          { title: 'Raleway (Fina y sofisticada)', value: 'Raleway' },
-          { title: 'Inter (Limpia y moderna)', value: 'Inter' },
-          { title: 'Helvetica (Clásica y neutra)', value: 'Helvetica' },
-        ]
+        list: fontOptions.headingFont,
       },
       initialValue: 'Poppins',
     },
@@ -244,13 +230,7 @@ const settingsSchema = {
       fieldset: 'globalStyle',
       description: 'Para nombres de proyecto, software, equipos, subtítulos de tarjetas...',
       options: {
-        list: [
-          { title: 'Poppins (Llamativa y con cuerpo)', value: 'Poppins' },
-          { title: 'Inter (Limpia y moderna)', value: 'Inter' },
-          { title: 'Montserrat (Moderna y limpia)', value: 'Montserrat' },
-          { title: 'Raleway (Fina y sofisticada)', value: 'Raleway' },
-          { title: 'Helvetica (Clásica y neutra)', value: 'Helvetica' },
-        ]
+        list: fontOptions.subtitleFont,
       },
       initialValue: 'Poppins',
     },
@@ -262,13 +242,7 @@ const settingsSchema = {
       fieldset: 'globalStyle',
       description: 'Para descripciones, bio, párrafos, badges, navegación y textos generales.',
       options: {
-        list: [
-          { title: 'Montserrat (Moderna y limpia)', value: 'Montserrat' },
-          { title: 'Lato (Amigable y redondeada)', value: 'Lato' },
-          { title: 'Open Sans (Tradicional y neutra)', value: 'Open+Sans' },
-          { title: 'Nunito (Fresca y actual)', value: 'Nunito' },
-          { title: 'Inter (Limpia y moderna)', value: 'Inter' },
-        ]
+        list: fontOptions.bodyFont,
       },
       initialValue: 'Montserrat',
     },
@@ -279,26 +253,17 @@ const settingsSchema = {
       group: 'global',
       fieldset: 'globalStyle',
       options: {
-        list: [
-          { title: 'Gris Premium', value: 'gris-premium' },
-          { title: 'Azul Oscuro', value: 'azul-oscuro' },
-          { title: 'Negro Puro', value: 'negro-puro' },
-          { title: 'Grafito', value: 'grafito' },
-          { title: 'Carbón Profundo', value: 'carbon' },
-          { title: 'Obsidiana', value: 'obsidiana' },
-          { title: 'Humo Nocturno', value: 'humo' },
-          { title: 'Medianoche', value: 'medianoche' },
-        ]
+        list: gradientOptions,
       },
       initialValue: 'gris-premium',
       description: 'Elige el degradado de fondo para toda la web.',
     },
     {
       name: 'seo',
+      hidden: true,
       title: 'SEO Global y Metadatos',
       type: 'object',
       group: 'global',
-      fieldset: 'globalSeo',
       description: 'Actualmente la web usa metadatos curados en código; este bloque queda disponible para cuando se vuelva a enlazar.',
       fields: [
         { name: 'metaTitle', title: 'Título para Google', type: 'string', description: 'Ej: Raúl García | Filmmaker & Director' },

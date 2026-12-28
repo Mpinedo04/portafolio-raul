@@ -5,14 +5,13 @@ const aboutSchema = {
   groups: [
     { name: 'content', title: '📝 Contenido' },
     { name: 'timeline', title: '📖 Timeline / Etapas' },
-    { name: 'seo', title: '⚙️ SEO' },
   ],
   fields: [
     {
       name: 'seo',
+      hidden: true,
       title: 'SEO de la Página',
       type: 'object',
-      group: 'seo',
       fields: [
         { name: 'metaTitle', title: 'Título para Google', type: 'string' },
         { name: 'metaDescription', title: 'Descripción para Google', type: 'text', rows: 3 },

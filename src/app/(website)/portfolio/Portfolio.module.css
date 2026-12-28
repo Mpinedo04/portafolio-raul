@@ -50,6 +50,10 @@
   transform: scale(1.02);
 }
 
+.textSide:only-child {
+  grid-column: 1 / -1;
+}
+
 .textSide {
   padding: 10px 16px;
 }
@@ -116,6 +120,9 @@
 .roleBlock {
   border-left: 3px solid var(--color-accent);
   padding-left: 18px;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+  font-weight: 500;
 }
 
 .roleBlock strong {
@@ -125,31 +132,6 @@
   text-transform: uppercase;
   display: block;
   margin-bottom: 4px;
-}
-
-.roleBlock {
-  font-size: 0.9rem;
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.emptyState {
-  text-align: center;
-  padding: 80px 40px;
-  width: 100%;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--border-radius);
-  background: var(--gradient-card);
-}
-
-.emptyState h2 {
-  font-size: 1.3rem;
-  margin-bottom: 10px;
-  color: var(--color-text-primary);
-}
-
-.emptyState p {
-  color: var(--color-text-secondary);
 }
 
 @media (max-width: 992px) {
@@ -170,7 +152,7 @@
   display: flex;
   align-items: center;
   background: rgba(10, 10, 10, 0.25);
-  backdrop-filter: blur(12px);
+  backdrop-filter: var(--surface-filter, blur(12px));
 }
 
 .hubGrid {
@@ -183,7 +165,7 @@
 .hubCard {
   height: 420px;
   background: var(--gradient-card);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--surface-filter, blur(8px));
   border: 1px solid var(--color-border);
   border-radius: 24px;
   position: relative;

@@ -1,13 +1,14 @@
+import { DEFAULT_BRAND } from '@/lib/site';
 import styles from './Hero.module.css';
 
-export default function Hero({ 
-  nameLine1 = "PORTAFOLIO",
-  name = "RAÚL GARCÍA", 
-  subHeadline = "CREANDO HISTORIAS A TRAVÉS DEL VISOR",
-  headline = "Filmmaker & Editor de Vídeo. Documentando lo ordinario para hacerlo extraordinario.",
+export default function Hero({
+  nameLine1 = 'PORTAFOLIO',
+  name = DEFAULT_BRAND,
+  subHeadline = 'CREANDO HISTORIAS A TRAVÉS DEL VISOR',
+  headline = 'Filmmaker & Editor de Vídeo',
   backgroundImage = null,
   focalPoint = null,
-  heroButtons = {}
+  heroButtons,
 }) {
   const heroStyle = {};
 
@@ -18,12 +19,12 @@ export default function Hero({
   if (focalPoint && typeof focalPoint.x === 'number' && typeof focalPoint.y === 'number') {
     heroStyle.backgroundPosition = `${(focalPoint.x * 100).toFixed(1)}% ${(focalPoint.y * 100).toFixed(1)}%`;
   }
-  
-  const { 
-    primaryText = "Ver Proyectos", 
-    primaryUrl = "/portfolio", 
-    secondaryText = "Trabajemos Juntos", 
-    secondaryUrl = "/contacto" 
+
+  const {
+    primaryText = 'Todos mis proyectos',
+    primaryUrl = '/portfolio',
+    secondaryText = 'Trabajemos Juntos',
+    secondaryUrl = '/contacto',
   } = heroButtons || {};
 
   return (
@@ -31,22 +32,16 @@ export default function Hero({
       <div className={styles.overlay}></div>
       <div className={`${styles.content} container`}>
         <h2 className="fade-in">{subHeadline}</h2>
-        <h1 className={`${styles.title} fade-in uppercase`}>
+        <h1 className="fade-in uppercase">
           <span className={styles.line1}>{nameLine1}</span>
           <span className={styles.line2}>{name}</span>
         </h1>
         <p className="fade-in">{headline}</p>
         <div className={styles.actions}>
-          <a 
-            href={primaryUrl} 
-            className={styles.primaryBtn}
-          >
+          <a href={primaryUrl} className={styles.primaryBtn}>
             {primaryText}
           </a>
-          <a 
-            href={secondaryUrl} 
-            className={styles.secondaryBtn}
-          >
+          <a href={secondaryUrl} className={styles.secondaryBtn}>
             {secondaryText}
           </a>
         </div>

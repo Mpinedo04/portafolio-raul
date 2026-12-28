@@ -9,7 +9,7 @@
 .sectionAlt {
   padding: 80px 0;
   background: rgba(20, 20, 20, 0.3);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-filter, blur(16px));
 }
 
 .groupTitle {
@@ -41,7 +41,7 @@
 
 .card {
   background: var(--gradient-card);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--surface-filter, blur(8px));
   border-radius: var(--border-radius);
   border: 1px solid var(--color-border);
   overflow: hidden;
@@ -116,7 +116,7 @@
   padding: 100px 0;
   border-top: 1px solid var(--color-border);
   background: rgba(20, 20, 20, 0.3);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-filter, blur(16px));
 }
 
 .pcHeader {

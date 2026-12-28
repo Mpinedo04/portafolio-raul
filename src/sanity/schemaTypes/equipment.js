@@ -1,3 +1,5 @@
+import { equipmentCategories } from '../../lib/categories.js';
+
 const equipmentSchema = {
   name: 'equipment',
   title: 'Equipamiento Técnico',
@@ -29,18 +31,7 @@ const equipmentSchema = {
       title: 'Categoría',
       type: 'string',
       options: {
-        list: [
-          { title: '🎥 Cámaras', value: 'video_camaras' },
-          { title: '🔭 Objetivos', value: 'video_objetivos' },
-          { title: '📎 Accesorios de Vídeo', value: 'video_accesorios' },
-          { title: '🎙️ Micrófonos', value: 'sonido_microfonos' },
-          { title: '🎛️ Grabadoras', value: 'sonido_grabadoras' },
-          { title: '🎧 Accesorios de Sonido', value: 'sonido_accesorios' },
-          { title: '💡 Focos', value: 'iluminacion_focos' },
-          { title: '🔦 Accesorios de Iluminación', value: 'iluminacion_accesorios' },
-          { title: '🟩 Croma / Fondos', value: 'extras_croma' },
-          { title: '📦 Otros', value: 'extras_otros' },
-        ],
+        list: equipmentCategories.map(({ title, value }) => ({ title, value })),
       },
       validation: (Rule) => Rule.required(),
     },

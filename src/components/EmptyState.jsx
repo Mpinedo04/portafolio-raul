@@ -12,7 +12,7 @@ const iconMap = {
 export default function EmptyState({ 
   type = 'projects',
   title = 'Contenido en preparación',
-  subtitle = 'Añade contenido desde el Centro de Mando.'
+  subtitle
 }) {
   const Icon = iconMap[type] || Film;
 
@@ -22,7 +22,7 @@ export default function EmptyState({
         <Icon size={48} strokeWidth={1.5} />
       </div>
       <h2>{title}</h2>
-      <p>{subtitle}</p>
+      {subtitle && <p>{subtitle}</p>}
       <div className={styles.decorLine}></div>
     </div>
   );

@@ -2,18 +2,18 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
-const REVEAL_SELECTOR =
-  'section, h2, .card, [class*="projectCard"], [class*="equipmentCard"], [class*="projectItem"], [class*="hubCard"], [class*="educationCard"], [class*="courseCard"], [class*="softwareCard"], [class*="infoBlock"], [class*="formCol"], [class*="timelineItem"]';
+const REVEAL_SELECTOR = 'section, h2, [data-reveal]';
+
+function effectsEnabled() {
+  return window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches;
+}
 
 export default function MouseEffect() {
   const pathname = usePathname();
 
   // Efecto de brillo que sigue al cursor (montado una sola vez)
   useEffect(() => {
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!canHover || reduceMotion) return;
+    if (!effectsEnabled()) return;
 
     let frame = null;
     let latestX = 50;
@@ -40,10 +40,7 @@ export default function MouseEffect() {
 
   // Scroll-reveal: se vuelve a aplicar en cada cambio de ruta cliente (`pathname`)
   useEffect(() => {
-    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (!canHover || reduceMotion) return;
+    if (!effectsEnabled()) return;
 
     const revealObserver = new IntersectionObserver(
       (entries) => {

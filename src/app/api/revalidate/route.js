@@ -1,4 +1,4 @@
-import crypto from 'crypto';
+import { timingSafeEqualString } from '@/lib/api';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
 
@@ -12,14 +12,6 @@ const ALLOWED_TAGS = new Set([
   'project',
   'equipment',
 ]);
-
-function timingSafeEqualString(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
 
 function extractSecret(req) {
   const headerSecret = req.headers.get('x-sanity-revalidate-secret');

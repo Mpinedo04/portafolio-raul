@@ -95,9 +95,10 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
     │   │   ├── Hero.jsx                        # Portada con título adaptable y CTA
     │   │   ├── MouseEffect.jsx                 # Efecto interactivo de cursor/luz
     │   │   ├── PageBanner.jsx                  # Banner unificado de títulos por página
+    │   │   ├── ProjectMedia.jsx                # Imagen o vídeo de cada proyecto
     │   │   ├── ScrollProgress.jsx              # Barra de progreso de lectura
     │   │   └── VideoEmbed.jsx                  # Embed accesible para reproductores de vídeo
-    │   ├── lib/                                # Utilidades, mapa de iconos y SEO
+    │   ├── lib/                                # Tema, categorías, vídeo, utilidades de API y SEO
     │   └── sanity/
     │       ├── lib/                            # Clientes Sanity, ajustes cacheados, imágenes y estructura
     │       ├── presentation/                   # Configuración del Visual Editing
@@ -107,7 +108,7 @@ El proyecto permite gestionar de forma centralizada proyectos audiovisuales, inv
     │           ├── equipment.js                # Esquema de equipo técnico
     │           ├── home.js                     # Esquema de la página de inicio
     │           ├── project.js                  # Esquema de proyectos y vídeos
-    │           ├── settings.js                 # Esquema de estilos, banners y SEO
+    │           ├── settings.js                 # Identidad, estilos y banners
     │           ├── studies.js                  # Esquema de estudios y software
     │           └── workstation.js              # Esquema de estación de trabajo/setup
     ├── docs/
@@ -185,5 +186,15 @@ Crea un archivo `.env.local` en la raíz del proyecto (hay una plantilla en `.en
 
 5. **Comprobación de código:**
     ```bash
+    npm test
     npm run lint
     ```
+
+## Comprobaciones antes de publicar
+
+`npm test` ejecuta las pruebas con Node.js 22.13 o superior, sin credenciales ni llamadas a Sanity. Para verificar la interfaz, compila el sitio con `npm run build` y arráncalo con `npm start`.
+
+- En ambos listados, comprueba los títulos, el orden de los trabajos y la reproducción de vídeo. Las dos rutas usan [ProjectList.jsx](src/app/%28website%29/portfolio/ProjectList.jsx).
+- En una galería de proyecto, prueba Tab y Mayús + Tab, abre una foto y recorre los extremos con las flechas. El primer Escape vuelve a las miniaturas y el segundo devuelve el foco al botón de apertura.
+- En Sobre mí, comprueba el deslizamiento táctil con cuatro fotos por grupo hasta 768 px y las flechas con seis fotos por grupo en escritorio.
+- Abre el menú móvil, ensancha la ventana y vuelve al ancho inicial. El menú debe seguir cerrado.

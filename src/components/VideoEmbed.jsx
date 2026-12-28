@@ -1,39 +1,8 @@
 'use client';
 import { useState } from 'react';
 import styles from './VideoEmbed.module.css';
-
-function stripStega(value) {
-  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
-}
-
-// Extrae el ID de YouTube (watch, youtu.be, embed, shorts, live).
-function getYouTubeId(link) {
-  const clean = stripStega(link);
-  if (!clean) return null;
-  const regExp = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|live\/|watch\?v=|watch\?.+&v=))([a-zA-Z0-9_-]{11})/;
-  const match = clean.match(regExp);
-  return match ? match[1] : null;
-}
-
-// Extrae ID y hash de privacidad opcional de Vimeo (vimeo.com/123456789[/hash] o ?h=hash).
-function getVimeoData(link) {
-  const clean = stripStega(link);
-  if (!clean) return null;
-  const match = clean.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
-  if (!match) return null;
-
-  let hash = match[2] || null;
-  if (!hash) {
-    try {
-      const parsed = new URL(clean);
-      hash = parsed.searchParams.get('h');
-    } catch {
-      hash = null;
-    }
-  }
-
-  return { id: match[1], hash };
-}
+import { stripStega } from '@/lib/normalize';
+import { getYouTubeId, getVimeoData, youTubePoster } from '@/lib/video';
 
 export default function VideoEmbed({ url, title, thumbnail, autoPlayInitial = false }) {
   const [isPlaying, setIsPlaying] = useState(Boolean(autoPlayInitial));
@@ -52,11 +21,10 @@ export default function VideoEmbed({ url, title, thumbnail, autoPlayInitial = fa
 
   const ytId = getYouTubeId(cleanUrl);
   const vimeo = getVimeoData(cleanUrl);
-  const poster = thumbnail || (ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null);
+  const poster = thumbnail || youTubePoster(ytId);
   const playLabel = title ? `Reproducir vídeo: ${title}` : 'Reproducir vídeo';
 
-  // Fachada "click to play": hasta que el usuario no pulsa, no se carga el iframe
-  // (ni cookies de terceros, ni reproductor, ni vídeo).
+  // Vimeo sin miniatura necesita el reproductor para mostrar su portada.
   const facade = (
     <button type="button" className={styles.facade} onClick={() => setIsPlaying(true)} aria-label={playLabel}>
       {poster ? (

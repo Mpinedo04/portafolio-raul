@@ -1,13 +1,9 @@
+import { stripStega } from '@/lib/normalize';
+import { DEFAULT_BRAND, DEFAULT_EMAIL } from '@/lib/site';
 import styles from './Footer.module.css';
 
-const DEFAULT_BRAND = 'RAÚL GARCÍA';
-const DEFAULT_EMAIL = 'raulgarciafernandez2004@gmail.com';
 const DEFAULT_DESCRIPTION =
   'Filmmaker & Editor de Vídeo especializado en proyectos cinematográficos y documentales.';
-
-function stripStega(value) {
-  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
-}
 
 export default function Footer({ brandName, contactEmail, footerDescription }) {
   const safeBrand = stripStega(brandName) || DEFAULT_BRAND;

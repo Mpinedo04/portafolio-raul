@@ -33,13 +33,13 @@ export default async function PortfolioHub() {
         <section className={styles.hubSection}>
           <div className="container">
             <div className={styles.hubGrid}>
-              <Link href="/portfolio/propios" className={styles.hubCard}>
+              <Link href="/portfolio/propios" data-reveal className={styles.hubCard}>
                 <div className={styles.hubOverlay}>
                   <h2>PROYECTOS PROPIOS</h2>
                   <p>Cortometrajes, estudios y experimentación personal.</p>
                 </div>
               </Link>
-              <Link href="/portfolio/externos" className={styles.hubCard}>
+              <Link href="/portfolio/externos" data-reveal className={styles.hubCard}>
                 <div className={styles.hubOverlay}>
                   <h2>TRABAJOS EXTERNOS</h2>
                   <p>Clientes, empresas y proyectos corporativos.</p>

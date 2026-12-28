@@ -2,7 +2,7 @@
   color: var(--color-text-primary);
   padding: 120px 0 100px;
   background: rgba(20, 20, 20, 0.3);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-filter, blur(16px));
 }
 
 .introText {
@@ -58,7 +58,7 @@
 .featured {
   padding: 100px 0 110px;
   background: rgba(10, 10, 10, 0.25);
-  backdrop-filter: blur(10px);
+  backdrop-filter: var(--surface-filter, blur(10px));
 }
 
 .featured .header {
@@ -113,7 +113,7 @@
   overflow: hidden;
   border-radius: var(--border-radius);
   background: var(--gradient-card);
-  backdrop-filter: blur(10px);
+  backdrop-filter: var(--surface-filter, blur(10px));
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   border: 1px solid var(--color-border);
 }

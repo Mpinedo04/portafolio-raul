@@ -1,4 +1,6 @@
 'use client';
+import { stripStega } from '@/lib/normalize';
+import { DEFAULT_BRAND, DEFAULT_EMAIL } from '@/lib/site';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
@@ -42,38 +44,42 @@ const SOCIAL_LABELS = {
 const DEFAULT_SOCIAL_LINKS = [
   { platform: 'Youtube', url: 'https://www.youtube.com/@Raaulinhoo' },
   { platform: 'Instagram', url: 'https://www.instagram.com/raaulinhoo_2004/' },
-  { platform: 'Mail', url: 'https://mail.google.com/mail/?view=cm&fs=1&to=raulgarciafernandez2004@gmail.com' },
+  { platform: 'Mail', url: `https://mail.google.com/mail/?view=cm&fs=1&to=${DEFAULT_EMAIL}` },
 ];
 
-function stripStega(value) {
-  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
+export default function Header(props) {
+  const pathname = usePathname();
+  return <Navigation key={pathname} pathname={pathname} {...props} />;
 }
 
-export default function Header({ brandName = 'RAÚL GARCÍA', socialLinks = [] }) {
-  const pathname = usePathname();
-  const [openMenuPath, setOpenMenuPath] = useState(null);
+function Navigation({ pathname, brandName, socialLinks }) {
+  const [isOpen, setIsOpen] = useState(false);
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const isOpen = openMenuPath === pathname;
-  const closeMenu = () => setOpenMenuPath(null);
-  const toggleMenu = () => setOpenMenuPath((prev) => (prev === pathname ? null : pathname));
+  const closeMenu = () => setIsOpen(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setOpenMenuPath(null);
+    const mobile = window.matchMedia('(max-width: 768px)');
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeMenu();
     };
+    mobile.addEventListener('change', closeMenu);
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      mobile.removeEventListener('change', closeMenu);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen]);
 
   const renderIcon = (name) => {
@@ -83,20 +89,19 @@ export default function Header({ brandName = 'RAÚL GARCÍA', socialLinks = [] }
     return <IconComponent size={20} />;
   };
 
-  const sanitizedLinks = (Array.isArray(socialLinks) ? socialLinks : [])
+  const iconsToRender = (socialLinks ?? DEFAULT_SOCIAL_LINKS)
     .map((item) => ({
       platform: stripStega(item?.platform),
       url: stripStega(item?.url),
     }))
     .filter((item) => item.platform && item.url);
 
-  const iconsToRender = sanitizedLinks.length > 0 ? sanitizedLinks : DEFAULT_SOCIAL_LINKS;
-  const displayBrand = (stripStega(brandName) || 'RAÚL GARCÍA').toUpperCase();
+  const displayBrand = (stripStega(brandName) || DEFAULT_BRAND).toUpperCase();
 
   return (
     <header className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}>
       <div className={`${styles.container} container`}>
-        <Link href="/" className={`${styles.logo} uppercase`}>
+        <Link href="/" onClick={closeMenu} className={`${styles.logo} uppercase`}>
           {displayBrand}
         </Link>
 
@@ -137,7 +142,6 @@ export default function Header({ brandName = 'RAÚL GARCÍA', socialLinks = [] }
               href={item.url}
               target={item.url.startsWith('mailto:') ? undefined : '_blank'}
               rel={item.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-              className={styles.iconLink}
               data-platform={item.platform.toLowerCase()}
               aria-label={SOCIAL_LABELS[item.platform] || item.platform}
               title={SOCIAL_LABELS[item.platform] || item.platform}
@@ -151,9 +155,9 @@ export default function Header({ brandName = 'RAÚL GARCÍA', socialLinks = [] }
         <button
           type="button"
           className={styles.mobileToggle}
-          onClick={toggleMenu}
+          onClick={() => setIsOpen((open) => !open)}
           aria-expanded={isOpen}
-          aria-controls="mobile-navigation"
+          aria-controls={isOpen ? 'mobile-navigation' : undefined}
           aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}

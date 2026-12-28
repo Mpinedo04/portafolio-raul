@@ -5,11 +5,9 @@ import { EffectCube, EffectCreative, Pagination } from 'swiper/modules';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { urlForOptimized } from '@/sanity/lib/image';
 
-import styles from '../app/(website)/sobre-mi/About.module.css';
+import styles from './ActionGallery.module.css';
+import { stripStega } from '@/lib/normalize';
 
-/*
- * Creative effect presets — these work reliably with complex grid content
- */
 const EFFECT_CONFIGS = {
   cube: {
     type: 'cube',
@@ -70,46 +68,31 @@ const EFFECT_CONFIGS = {
 
 const ALL_MODULES = [EffectCube, EffectCreative, Pagination];
 
-const subscribeToMount = () => () => {};
-const getClientMountState = () => true;
-const getServerMountState = () => false;
+// El servidor desconoce el ancho. Esperar a la hidratación evita montar Swiper dos veces.
+const MOBILE_QUERY = '(max-width: 768px)';
 
-function useIsMobile(query = '(max-width: 768px)') {
-  return useSyncExternalStore(
-    (callback) => {
-      if (typeof window === 'undefined') return () => {};
-      const mql = window.matchMedia(query);
-      mql.addEventListener('change', callback);
-      return () => mql.removeEventListener('change', callback);
-    },
-    () => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false),
-    () => false
-  );
+function subscribeToWidth(callback) {
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
 }
 
-export default function ActionGallery({ photos = [], effect = 'cube' }) {
-  const isMounted = useSyncExternalStore(
-    subscribeToMount,
-    getClientMountState,
-    getServerMountState
+export default function ActionGallery({ photos, effect }) {
+  const chunkSize = useSyncExternalStore(
+    subscribeToWidth,
+    () => (window.matchMedia(MOBILE_QUERY).matches ? 4 : 6),
+    () => null,
   );
-  const isMobile = useIsMobile();
   const swiperRef = useRef(null);
+  if (!chunkSize) return <div className={styles.placeholder} />;
 
-  const validPhotos = (Array.isArray(photos) ? photos : []).filter((photo) => Boolean(photo?.asset));
-
-  if (validPhotos.length === 0) return null;
-  if (!isMounted) return <div style={{ minHeight: '480px' }} />;
-
-  // 4 photos per face on mobile (2x2 grid), 6 on desktop (3x2 grid)
-  const chunkSize = isMobile ? 4 : 6;
   const chunks = [];
-  for (let i = 0; i < validPhotos.length; i += chunkSize) {
-    chunks.push(validPhotos.slice(i, i + chunkSize));
+  for (let i = 0; i < photos.length; i += chunkSize) {
+    chunks.push(photos.slice(i, i + chunkSize));
   }
 
-  // Resolve effect config — fallback to cube if unknown
-  const validEffect = EFFECT_CONFIGS[effect] ? effect : 'cube';
+  const requested = stripStega(effect);
+  const validEffect = Object.hasOwn(EFFECT_CONFIGS, requested) ? requested : 'cube';
   const config = EFFECT_CONFIGS[validEffect];
   const hasMultipleSlides = chunks.length > 1;
 
@@ -138,14 +121,14 @@ export default function ActionGallery({ photos = [], effect = 'cube' }) {
             bulletClass: styles.paginationBullet,
             bulletActiveClass: styles.paginationBulletActive,
           }}
-          cubeEffect={config.type === 'cube' ? config.cubeEffect : undefined}
-          creativeEffect={config.type === 'creative' ? config.creativeEffect : undefined}
+          cubeEffect={config.cubeEffect}
+          creativeEffect={config.creativeEffect}
           speed={900}
           className={styles.mySwiper}
         >
           {chunks.map((group, index) => (
             <SwiperSlide key={index} className={styles.swiperSlide}>
-              <div className={`${styles.groupGrid} ${isMobile ? styles.groupGridMobile : ''}`}>
+              <div className={styles.groupGrid}>
                 {group.map((photo, i) => (
                   <div key={photo._key || i} className={styles.photoBox}>
                     <img

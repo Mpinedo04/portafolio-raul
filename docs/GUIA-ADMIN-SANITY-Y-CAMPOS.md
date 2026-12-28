@@ -1,10 +1,11 @@
 # Guía de `/admin` y revisión de campos de Sanity
 
 **Proyecto:** `Mpinedo04/portafolio-raul`  
-**Fecha de revisión:** 30 de noviembre de 2026  
+**Fecha de revisión:** 28 de diciembre de 2026
+
 **Alcance:** estructura actual del panel (7 secciones), esquemas registrados, plantillas, vistas previas y uso de sus campos en la web.
 
-Esta guía describe cómo está construido el panel de Sanity tras la reorganización del 17 de noviembre (`9877eb5`) y las correcciones del 30 de noviembre, y compara los campos que aparecen en `/admin` con las consultas y componentes del frontend. “Sin uso actual” significa que el código revisado no lee ni muestra el campo; no significa que el documento de Sanity esté vacío.
+El panel conserva los campos antiguos en los esquemas para que Studio reconozca los datos existentes. La sección 4 indica cuáles se han ocultado y por qué.
 
 ## 1. Cómo se monta `/admin`
 
@@ -78,12 +79,11 @@ Esquema: [`src/sanity/schemaTypes/home.js`](../src/sanity/schemaTypes/home.js). 
 | `subHeadline`, `headline` | Antetítulo y texto descriptivo del Hero. |
 | `heroImage` | Fondo del Hero; también sirve como imagen social por defecto para Open Graph/Twitter. |
 | `heroButtons.primaryText`, `primaryUrl`, `secondaryText`, `secondaryUrl` | Textos y destinos de los dos botones de portada (`primaryUrl` usa `/portfolio` por defecto). |
-| `seo.metaTitle`, `seo.metaDescription` | **Sin uso actual** en la generación de metadatos. |
 | `locale` | **Sin uso actual**; está oculto en el editor. |
 
 ### Proyectos — tipo `project`
 
-Esquema: [`src/sanity/schemaTypes/project.js`](../src/sanity/schemaTypes/project.js) (organizado en pestañas: `📌 General`, `🖼️ Medios`, `📝 Detalles`, `🔍 SEO`). Consumidores: portada y páginas de Proyectos Propios/Externos.
+Esquema: [`src/sanity/schemaTypes/project.js`](../src/sanity/schemaTypes/project.js) (organizado en pestañas: `📌 General`, `🖼️ Medios`, `📝 Detalles`). Consumidores: portada y páginas de Proyectos Propios/Externos.
 
 | Campo | Pestaña | Uso actual |
 |---|---|---|
@@ -93,10 +93,6 @@ Esquema: [`src/sanity/schemaTypes/project.js`](../src/sanity/schemaTypes/project
 | `videoUrl` | Medios | Reproductor *click-to-play* de YouTube (incluidos Shorts y Live), Vimeo (incluidos vídeos privados con hash `h`) o enlace externo. |
 | `behindTheScenes` | Medios | Galería BTS del proyecto (imágenes y vídeos; `youtubeVideo.url` es obligatorio). |
 | `description`, `role`, `year` | Detalles | Descripción, rol técnico y año mostrados en las tarjetas. |
-| `slug` | General | **Sin uso actual**: no hay ruta individual `/portfolio/[slug]`. |
-| `audioUrl` | Medios | **Sin uso actual**: no hay reproductor ni enlace que lo consulte. |
-| `tags` | Detalles | **Sin uso actual**: no se muestran ni se usan para filtrar. |
-| `seo.metaTitle`, `seo.metaDescription` | SEO | **Sin uso actual**: reservado para futuras páginas individuales de proyecto. |
 
 ### Sobre mí — tipo `about`
 
@@ -108,7 +104,6 @@ Esquema: [`src/sanity/schemaTypes/about.js`](../src/sanity/schemaTypes/about.js)
 | `storyTitle`, `bio`, `profileImage`, `cvFile` | Historia, biografía, retrato y descarga directa del CV (`cvFile.asset->url` con `?dl=`). |
 | `stages[].stageTitle`, `stageText`, `stageImage` | Etapas de la trayectoria. |
 | `galleryTitle`, `galleryEffect`, `actionPhotos` | Título, transición y fotos de la galería “En acción” (la sección solo se muestra si hay fotos válidas). |
-| `seo.metaTitle`, `seo.metaDescription` | **Sin uso actual** en metadatos. |
 
 ### Contacto — tipo `contact`
 
@@ -119,7 +114,6 @@ Esquema: [`src/sanity/schemaTypes/contact.js`](../src/sanity/schemaTypes/contact
 | `title`, `subtitle`, `bannerImage` | Cabecera de Contacto. |
 | `contactLocation` | Texto de disponibilidad/ubicación mostrado en esa página. |
 | `formspreeId` | Identifica el formulario de Formspree. Si está vacío, el código usa `NEXT_PUBLIC_FORMSPREE_ID`. |
-| `seo.metaTitle`, `seo.metaDescription` | **Sin uso actual** en metadatos. |
 
 El email visible se toma de `settings.contactEmail` y se renderiza como enlace `mailto:` clicable.
 
@@ -147,11 +141,10 @@ No hay campos de estos esquemas sin uso actual.
 
 Esquema: [`src/sanity/schemaTypes/settings.js`](../src/sanity/schemaTypes/settings.js). Se divide en dos pestañas:
 
-1. **`⚙️ CONFIGURACIÓN GLOBAL`** (con cuatro fieldsets en este orden):
+1. **`⚙️ CONFIGURACIÓN GLOBAL`** (con tres grupos de campos):
    - *Identidad y navegación*: `brandName`, `socialLinks[]` (`platform` y `url` obligatorios, acepta `http`, `https` y `mailto`).
-   - *Pie de página y contacto*: `contactEmail`, `contactPhone` (**sin uso actual**), `contactLocation` (**sin uso actual en `settings`**), `footerDescription`.
+   - *Pie de página y contacto*: `contactEmail` y `footerDescription`.
    - *Tipografía y fondo*: `logoFont`, `headingFont`, `subtitleFont`, `bodyFont`, `backgroundGradient` (8 opciones únicas).
-   - *SEO global*: `seo.metaTitle`, `seo.metaDescription` (**sin uso actual**, situado al final del formulario).
 2. **`🎬 BANNERS DE PROYECTOS`**:
    - `portfolioTitle`, `portfolioSubtitle`, `portfolioBanner` (`/portfolio`).
    - `propiosTitle`, `propiosSubtitle`, `propiosBanner` (`/portfolio/propios`).
@@ -159,17 +152,19 @@ Esquema: [`src/sanity/schemaTypes/settings.js`](../src/sanity/schemaTypes/settin
 
 El campo oculto `locale` permanece sin uso actual.
 
-## 4. Candidatos a retirar del editor
+## 4. Campos ocultos y contenido ausente
 
-Esta lista identifica campos sin consumidor en el código actual. Antes de quitarlos conviene decidir si se planea darles uso futuro:
+| Campo oculto | Motivo |
+|---|---|
+| `project.slug` | Es opcional. Los proyectos se muestran en listas y carecen de página individual. |
+| `project.audioUrl` y `project.tags` | Las tarjetas actuales solo muestran vídeo, fotos y ficha del proyecto. |
+| `settings.contactPhone` y `settings.contactLocation` | La disponibilidad se edita en `contact.contactLocation`. |
+| `seo` de Inicio, Sobre mí, Contacto, Configuración y Proyectos | La web usa los metadatos definidos en las rutas. Revisar los textos de prueba antes de volver a conectarlos. |
+| `locale` de Inicio y Configuración | El sitio solo tiene una versión en español. |
 
-| Prioridad | Campo(s) | Por qué se pueden considerar redundantes |
-|---|---|---|
-| Alta | `project.audioUrl`, `project.tags` | No hay reproductor de audio, etiquetas visibles ni filtros de etiquetas. |
-| Alta | `settings.contactPhone`, `settings.contactLocation` | No se leen; la ubicación ya se gestiona en el documento Contacto. |
-| Alta | `seo` en `home`, `about`, `contact`, `settings` y `project` | No alimenta la generación actual de metadatos (`buildMetadata()` usa textos curados). |
-| Media | `project.slug` | No hay página de detalle por proyecto. |
-| Baja | `locale` en `home` y `settings` | Está sin uso y oculto; solo serviría para contenido multidioma. |
+Si no hay destacados, la portada omite ese bloque. La estación de edición solo se muestra con componentes publicados. En los listados de proyectos se distingue una consulta fallida de una categoría vacía. Una lista de redes vacía oculta los iconos.
+
+Las opciones de fuentes y fondos se definen en [theme.js](../src/lib/theme.js). Las categorías de equipo y software se mantienen en [categories.js](../src/lib/categories.js). El panel y la web leen las mismas opciones.
 
 ## 5. Qué significaría quitar un campo
 

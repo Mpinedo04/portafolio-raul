@@ -1,14 +1,11 @@
 'use client';
+import { stripStega } from '@/lib/normalize';
 import { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
 import styles from './Contact.module.css';
 
-function stripStega(value) {
-  return typeof value === 'string' ? value.replace(/[\u200B-\u200D\uFEFF]/g, '').trim() : '';
-}
-
-export default function ContactForm({ initialStatus = '', formId: propFormId }) {
-  const [status, setStatus] = useState(initialStatus);
+export default function ContactForm({ formId: propFormId }) {
+  const [status, setStatus] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const resetTimerRef = useRef(null);
 
@@ -35,7 +32,7 @@ export default function ContactForm({ initialStatus = '', formId: propFormId }) 
 
     const formId = stripStega(propFormId) || stripStega(process.env.NEXT_PUBLIC_FORMSPREE_ID);
 
-    if (!formId || formId === 'tu_id_aquí' || formId.includes('tu_id')) {
+    if (!formId || formId.includes('tu_id')) {
       setStatus('FORMULARIO NO CONFIGURADO. ESCRÍBEME POR EMAIL.');
       scheduleStatusReset(5000);
       return;

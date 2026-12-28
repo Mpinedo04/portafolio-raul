@@ -1,3 +1,5 @@
+import { stripStega } from '@/lib/normalize';
+import { DEFAULT_EMAIL } from '@/lib/site';
 import { Mail, MapPin } from 'lucide-react';
 import styles from './Contact.module.css';
 import { sanityFetch } from '@/sanity/lib/fetch';
@@ -33,8 +35,7 @@ export default async function ContactPage() {
     ),
   ]);
 
-  const finalEmail = settings.contactEmail || "raulgarciafernandez2004@gmail.com";
-  const cleanEmail = finalEmail.replace(/[\u200B-\u200D\uFEFF]/g, '').trim();
+  const cleanEmail = stripStega(settings.contactEmail) || DEFAULT_EMAIL;
   const bannerImg = contact.bannerImage?.asset ? urlForOptimized(contact.bannerImage, { width: 2400, quality: 90 }) : null;
   const bannerFocalPoint = contact.bannerImage?.hotspot || null;
 
@@ -52,16 +53,16 @@ export default async function ContactPage() {
           <div className="container">
             <div className={styles.grid}>
               <div className={styles.infoCol}>
-                <div className={styles.infoBlock}>
+                <div data-reveal className={styles.infoBlock}>
                   <Mail size={24} color="var(--color-accent)" />
                   <div className={styles.infoText}>
                     <h3>EMAIL</h3>
                     <p>
-                      <a href={`mailto:${cleanEmail}`}>{finalEmail}</a>
+                      <a href={`mailto:${cleanEmail}`}>{settings.contactEmail || cleanEmail}</a>
                     </p>
                   </div>
                 </div>
-                <div className={styles.infoBlock}>
+                <div data-reveal className={styles.infoBlock}>
                   <MapPin size={24} color="var(--color-accent)" />
                   <div className={styles.infoText}>
                     <h3>DISPONIBILIDAD</h3>
@@ -70,7 +71,7 @@ export default async function ContactPage() {
                 </div>
               </div>
 
-              <div className={styles.formCol}>
+              <div data-reveal className={styles.formCol}>
                 <ContactForm formId={contact.formspreeId} />
               </div>
             </div>
